@@ -32,6 +32,34 @@ function aseta(m) {
 }
 addEventListener("popstate", () => { tila_ = lue(location.hash.slice(1)); piirra(); });
 
+// --- Omat osakkeet: vain tämän selaimen muistissa ---
+let omat = [];
+function lueOmat() { try { const o = JSON.parse(localStorage.getItem("osakekuvaaja-omat")); if (Array.isArray(o)) omat = [...new Set(o)].filter(t => mista.has(t)); } catch {} }
+function vaihdaOma(t) {
+  omat = omat.includes(t) ? omat.filter(x => x !== t) : [...omat, t];
+  try { localStorage.setItem("osakekuvaaja-omat", JSON.stringify(omat)); } catch {}
+  piirra();
+}
+// Selataan omia, kun niitä on vähintään kaksi, muuten saman markkinan osakkeita
+const selattavat = () => omat.length > 1 ? omat : lista.filter(o => o.l === mista.get(tila_.o).l).map(o => o.t);
+function naapuri(suunta) {
+  const j = selattavat(), i = j.indexOf(tila_.o);
+  return i < 0 ? j[suunta > 0 ? 0 : j.length - 1] : j[(i + suunta + j.length) % j.length];
+}
+{
+  let alku = null;
+  sisus.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    // Kuvaajassa sormi liikuttaa osoitinta, ja näytön reunasta puhelin palaa edelliselle sivulle
+    alku = e.touches.length === 1 && ["Osake", "Yhtiö"].includes(tila_.n) && !e.target.closest(".kaavio,.taulu,.valinnat") && t.clientX > 28 && t.clientX < innerWidth - 28 ? t : null;
+  }, { passive: true });
+  sisus.addEventListener("touchend", e => {
+    if (!alku) return;
+    const t = e.changedTouches[0], x = t.clientX - alku.clientX, y = t.clientY - alku.clientY; alku = null;
+    if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) aseta({ o: naapuri(x < 0 ? 1 : -1) });
+  }, { passive: true });
+}
+
 // --- Data ---
 const muisti = new Map();
 function hae(t) {
@@ -56,9 +84,19 @@ function valinnat(arvot, nyt, f, nimio) {
   return r;
 }
 const taulu = (otsikot, rivit) => el(`<div class="taulu"><table><thead><tr>${otsikot.map(o => `<th>${esc(o)}</th>`).join("")}</tr></thead><tbody>${rivit.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
-function osakenappi(f) {
-  const b = el(`<button class="osake"><span>${esc(nimi(tila_.o))}<br><small>${esc(tila_.o)}</small></span><small>Vaihda</small></button>`);
-  b.onclick = () => avaaHaku(f || (o => aseta({ o }))); return b;
+function osakenappi() {
+  const oma = omat.includes(tila_.o), i = omat.indexOf(tila_.o);
+  const r = el(`<div class="osakerivi"><button class="nuoli" aria-label="Edellinen osake">‹</button><button class="osake"><span>${esc(nimi(tila_.o))}<br><small>${esc(tila_.o)}${oma && omat.length > 1 ? ` · omat ${i + 1}/${omat.length}` : ""}</small></span><small aria-hidden="true">▾</small></button><button class="nuoli tahti" aria-pressed="${oma}" aria-label="${oma ? "Poista omista" : "Lisää omiin"}">${oma ? "★" : "☆"}</button><button class="nuoli" aria-label="Seuraava osake">›</button></div>`);
+  const [ed, haku, tahti, seur] = r.children;
+  ed.onclick = () => aseta({ o: naapuri(-1) }); seur.onclick = () => aseta({ o: naapuri(1) });
+  haku.onclick = () => avaaHaku(o => aseta({ o })); tahti.onclick = () => vaihdaOma(tila_.o);
+  for (const x of [1, -1]) hae(naapuri(x)).catch(() => {}); // naapurit valmiiksi, jotta selaus on heti nopeaa
+  return r;
+}
+const INDEKSI = { Helsinki: "^OMXH25", USA: "^GSPC" };
+function vertailupari(t) {
+  const i = INDEKSI[mista.get(t).l] || (t === "^STOXX50E" ? "^GSPC" : "^STOXX50E");
+  return [t, i].filter(x => mista.has(x));
 }
 
 // --- Haku ---
@@ -68,11 +106,12 @@ const pelkka = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,
 function tulokset() {
   const q = pelkka($("hakukentta").value.trim()), r = $("tulokset"); r.replaceChildren();
   let l = "", n = 0;
+  const rivi = o => { const b = el(`<button class="rivi"><span>${omat.includes(o.t) ? "★ " : ""}${esc(o.n)}</span><small>${esc(o.t)}</small></button>`); b.onclick = () => { $("haku").close(); hakuvalinta(o.t); }; return b; };
+  if (!q && omat.length) r.append(el("<h4>Omat</h4>"), ...omat.map(t => rivi(mista.get(t))));
   for (const o of lista) {
     if (q && !pelkka(o.n + " " + o.t).includes(q)) continue;
     if (o.l !== l) r.append(el(`<h4>${esc(l = o.l)}</h4>`));
-    const b = el(`<button class="rivi"><span>${esc(o.n)}</span><small>${esc(o.t)}</small></button>`);
-    b.onclick = () => { $("haku").close(); hakuvalinta(o.t); }; r.append(b); n++;
+    r.append(rivi(o)); n++;
   }
   if (!n) r.append(el(`<p class="hiljaa" style="margin-top:16px">Ei löytynyt. Uusia osakkeita voi lisätä GitHubissa tiedostoon tikkerit.csv.</p>`));
 }
@@ -99,7 +138,8 @@ async function osake(ulos, piirto) {
   const b = el(`<button class="linkki">${log ? "Näytä tavallinen asteikko" : "Näytä log-asteikko (tasaväliset prosentit)"}</button>`); b.onclick = () => { log = !log; piirra(); };
   const dt = el("<details><summary>Luvut taulukkona</summary></details>");
   dt.ontoggle = () => { if (dt.children.length > 1) return; const m = tr ? [0, 1, -1, 2, -2].map(tr.taso) : []; const t = taulu(["Päivä", "Kurssi", ...(tr ? ["Trendi", "+1σ", "−1σ", "+2σ", "−2σ"] : [])], s.d.map((x, i) => [pvm(x), nf(s.y[i], 2), ...m.map(y => nf(y[i], 2))]).reverse()); t.classList.add("rulla"); dt.append(t); };
-  ulos.append(b, dt);
+  const vb = el(`<button class="siru">Vertaa: ${esc(vertailupari(o).map(nimi).join(" ja "))}</button>`); vb.onclick = () => aseta({ n: "Vertaa", v: vertailupari(o) });
+  ulos.append(el('<div class="sirut"></div>'), b, dt); ulos.querySelector(".sirut").append(vb);
 }
 async function vertaa(ulos, piirto) {
   const sirut = el('<div class="sirut"></div>');
@@ -109,8 +149,10 @@ async function vertaa(ulos, piirto) {
   if (!tila_.v.length) return ulos.append(el("<p>Lisää vähintään yksi osake.</p>"));
   const sarjat = (await Promise.all(tila_.v.map(hae))).map(d => rajaa(d.viikot, JAKSOT[tila_.j])), ind = indeksoi(sarjat);
   if (ind.d.length < 5) return ulos.append(el("<p>Näillä osakkeilla ei ole tarpeeksi yhteistä historiaa.</p>"));
+  const ind0 = tila_.v.filter(t => mista.get(t).l === "Indeksit" && t !== "^GDAXI"); // DAX on tuottoindeksi, muut hintaindeksejä
   const v = pituus(ind), rivit = tila_.v.map((t, i) => ({ t, i, y: ind.y[i] })).sort((a, b) => viim(b.y) - viim(a.y));
-  ulos.append(el(`<h2>100 → ${nf(viim(rivit[0].y))}: ${esc(nimi(rivit[0].t))}</h2>`), el(`<p>Näin 100 olisi kehittynyt ${vuotta(v)} aikana, osingot mukana.</p>`));
+  ulos.append(el(`<h2>100 → ${nf(viim(rivit[0].y))}: ${esc(nimi(rivit[0].t))}</h2>`), el(`<p>Näin 100 olisi kehittynyt ${vuotta(v)} aikana${ind0.length ? "" : ", osingot mukana"}.</p>`));
+  if (ind0.length) ulos.append(el(`<p class="hiljaa">Osakkeissa ovat osingot mukana, mutta ${esc(ind0.map(nimi).join(", "))} on ilman osinkoja. Indeksin todellinen tuotto on siis ollut parempi kuin kuvassa.</p>`));
   const nuorin = sarjat.reduce((a, s, i) => s.d[0] > sarjat[a].d[0] ? i : a, 0);
   if (sarjat.length > 1 && (!JAKSOT[tila_.j] || v < JAKSOT[tila_.j] - .5)) ulos.append(el(`<p class="hiljaa">Vertailu alkaa ${pvm(ind.d[0])}, koska ${esc(nimi(tila_.v[nuorin]))} ei ulotu kauemmas.</p>`));
   const k = el("<div></div>"); ulos.append(k);
@@ -120,11 +162,13 @@ async function vertaa(ulos, piirto) {
 }
 async function etsinakyma(ulos) {
   ulos.append(el("<h2>Kauimpana 10 vuoden trendistä</h2>"));
-  const s = el(`<select aria-label="Markkina">${[...new Set(lista.map(o => o.l))].map(l => `<option ${l === etsi.l ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`);
-  s.onchange = () => { etsi.l = s.value; piirra(); };
+  const s = el(`<select aria-label="Markkina">${["Omat", ...new Set(lista.map(o => o.l))].map(l => `<option ${l === etsi.l ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`);
+  s.onchange = () => { etsi.l = s.value; try { localStorage.setItem("osakekuvaaja-markkina", etsi.l); } catch {} piirra(); };
   const r = el('<div class="lisays"></div>'); r.append(s);
   ulos.append(r, valinnat(["Eniten alle", "Eniten yli"], etsi.j, j => { etsi.j = j; piirra(); }, "Järjestys"));
-  const osa = lista.filter(o => o.l === etsi.l), uusin = Math.max(...osa.map(o => o.vika)), tuore = osa.filter(o => uusin - o.vika <= 21);
+  const osa = etsi.l === "Omat" ? omat.map(t => mista.get(t)) : lista.filter(o => o.l === etsi.l);
+  if (!osa.length) return ulos.append(el("<p>Omia osakkeita ei ole vielä. Avaa osake ja paina tähteä ☆, niin se tulee tähän listaan.</p>"));
+  const uusin = Math.max(...osa.map(o => o.vika)), tuore = osa.filter(o => uusin - o.vika <= 21);
   const k = etsi.j === "Eniten alle" ? 1 : -1, rivit = tuore.filter(o => "z" in o).sort((a, b) => k * (a.z - b.z));
   const t = taulu(["Osake", "Trendistä", "σ", "Tuotto/v"], rivit.map(o => [o.n, pros(o.ero), (o.z < 0 ? "−" : "+") + nf(Math.abs(o.z), 1), pros(o.tuotto)]));
   t.querySelectorAll("tbody tr").forEach((tr, i) => { const b = el(`<button>${esc(rivit[i].n)}</button>`); b.onclick = () => aseta({ n: "Osake", o: rivit[i].t, j: "10 v" }); tr.firstChild.replaceChildren(b); });
@@ -185,6 +229,7 @@ async function piirra() {
 fetch("data/lista.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
   lista = d.osakkeet; mista = new Map(lista.map(o => [o.t, o]));
   $("paivitetty").textContent = d.demo ? "Esittelytila: keksityt kurssit" : `Kurssit haettu ${new Date(d.paivitetty).toLocaleDateString("fi-FI")}`;
+  lueOmat(); try { const m = localStorage.getItem("osakekuvaaja-markkina"); if (m === "Omat" || lista.some(o => o.l === m)) etsi.l = m; } catch {}
   if (!mista.has(tila_.o)) tila_.o = lista[0].t;
   tila_.v = tila_.v.filter(t => mista.has(t)); tila_.r = tila_.r.filter(x => mista.has(x[0]));
   let h = location.hash.slice(1); if (!h) try { h = localStorage.getItem("osakekuvaaja") || ""; } catch {}
