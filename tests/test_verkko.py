@@ -49,3 +49,10 @@ def test_tilinpaatos_yahoon_tauluista():
     assert v == [{"v": 2024, "pv": "2024-12-31", "lv": 100, "tulos": 5, "ebitda": 12, "velka": -10}]
     assert [r["v"] for r in paivita.liita_12kk(v, [{"v": 2025, "pv": "2025-09-30", "tulos": 6}])] == [2024, "12 kk"]
     assert len(paivita.liita_12kk(v, [{"v": 2024, "pv": "2024-12-31", "tulos": 6}])) == 1
+
+
+def test_12kk_paikkaa_puuttuvan_taseen_ja_hylkaa_vajaan_summan():
+    v = [{"v": 2025, "pv": "2025-12-31", "lv": 100, "tulos": 5, "velka": 7, "kassa": 9}]
+    r = paivita.liita_12kk(v, [{"v": 2026, "pv": "2026-09-30", "lv": 110, "tulos": 6, "kassa": 8}])[-1]
+    assert r["velka"] == 7 and r["kassa"] == 8 and r["vanhat"] == ["velka"]
+    assert len(paivita.liita_12kk(v, [{"v": 2026, "pv": "2026-06-30", "lv": 49, "tulos": 6}])) == 1

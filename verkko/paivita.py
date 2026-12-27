@@ -24,6 +24,7 @@ RIVIT = {  # oma nimi: (taulu, Yahoon rivit paremmuusjärjestyksessä)
     "tulos": ("tulos", ["Net Income Common Stockholders", "Net Income"]), "ebitda": ("tulos", ["EBITDA", "Normalized EBITDA"]),
     "kassa": ("kassa", ["Operating Cash Flow"]), "vapaa": ("kassa", ["Free Cash Flow"]),
     "opo": ("tase", ["Stockholders Equity", "Common Stock Equity"])}
+VERSIO = 2  # kasvata, kun tilinpäätösten käsittely muuttuu: silloin kaikki haetaan uudelleen
 KENTAT = ["longName", "country", "sector", "industry", "marketCap", "enterpriseValue", "fullTimeEmployees", "currency",
           "previousClose", "dayHigh", "dayLow", "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "forwardEps", "forwardPE",
           "trailingPegRatio", "dividendRate", "dividendYield", "recommendationKey"]
@@ -87,9 +88,13 @@ def vuosiluvut(tulos: dict, tase: dict, kassa: dict) -> list[dict]:
 
 def liita_12kk(vuodet: list[dict], ttm: list[dict]) -> list[dict]:
     """Viimeisten 12 kuukauden luvut perään, jos ne ovat selvästi tilinpäätöstä tuoreemmat."""
-    if vuodet and ttm and (pd.Timestamp(ttm[-1]["pv"]) - pd.Timestamp(vuodet[-1]["pv"])).days > 60:
-        return vuodet + [ttm[-1] | {"v": "12 kk"}]
-    return vuodet
+    if not vuodet or not ttm or (pd.Timestamp(ttm[-1]["pv"]) - pd.Timestamp(vuodet[-1]["pv"])).days <= 60:
+        return vuodet
+    vika, uusi = vuodet[-1], ttm[-1]
+    if vika.get("lv") and (uusi.get("lv") or 0) < 0.6 * vika["lv"]:
+        return vuodet  # Yahoon summasta puuttuu neljännes
+    puuttuu = {k: vika[k] for k in ("kassa", "vapaa", "opo", "velka") if k in vika and k not in uusi}
+    return vuodet + [uusi | puuttuu | {"v": "12 kk"} | ({"vanhat": sorted(puuttuu)} if puuttuu else {})]
 
 
 def hae_tilinpaatos(tikkeri: str, vanha: dict | None) -> dict | None:
@@ -97,7 +102,7 @@ def hae_tilinpaatos(tikkeri: str, vanha: dict | None) -> dict | None:
     import yfinance as yf
 
     nyt = pd.Timestamp.now(tz="UTC").tz_localize(None)
-    if vanha and (nyt - pd.Timestamp(vanha["haettu"])).days < 7:
+    if vanha and vanha.get("versio") == VERSIO and (nyt - pd.Timestamp(vanha["haettu"])).days < 7:
         return vanha
     t = yf.Ticker(tikkeri)
 
@@ -121,7 +126,7 @@ def hae_tilinpaatos(tikkeri: str, vanha: dict | None) -> dict | None:
         valuutta = (t.info or {}).get("financialCurrency") or ""
     except Exception:
         valuutta = (vanha or {}).get("valuutta", "")
-    return {"haettu": str(nyt.date()), "valuutta": valuutta, "vuodet": liita_12kk(vuodet, ttm)}
+    return {"versio": VERSIO, "haettu": str(nyt.date()), "valuutta": valuutta, "vuodet": liita_12kk(vuodet, ttm)}
 
 
 def demo_tilinpaatos(tikkeri: str) -> dict:

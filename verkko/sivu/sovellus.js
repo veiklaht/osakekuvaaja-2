@@ -164,7 +164,7 @@ function yhtioOsio(ulos, piirto, d) {
   }
   const roe = nyt.opo > 0 && nyt.tulos != null ? pros(nyt.tulos / nyt.opo, false) : "–", marg = nyt.lv > 0 && nyt.lt != null ? pros(nyt.lt / nyt.lv, false) : "–";
   ulos.append(g, el(`<dl class="luvut"><div><dt>Oman pääoman tuotto ${ohjenappi("roe")}</dt><dd>${roe}</dd></div>${rah ? "" : `<div><dt>Liikevoittoprosentti ${ohjenappi("marginaali")}</dt><dd>${marg}</dd></div><div><dt>Nettovelka / käyttökate ${ohjenappi("velka")}</dt><dd>${a.suhde == null ? "–" : nf(a.suhde, 1).replace("-", "−")}</dd></div>`}</dl>`),
-    el(`<p class="hiljaa">Tuorein luku: ${nyt.v === "12 kk" ? "viimeiset 12 kuukautta" : "tilikausi"}, päättynyt ${pvm(Date.parse(nyt.pv) / 864e5)}. Lähde: Yahoo Finance.</p>`));
+    el(`<p class="hiljaa">Tuorein luku: ${nyt.v === "12 kk" ? "viimeiset 12 kuukautta" : "tilikausi"}, päättynyt ${pvm(Date.parse(nyt.pv) / 864e5)}.${nyt.vanhat ? " Kassavirta tai tase on viime tilinpäätöksestä." : ""} Lähde: Yahoo Finance.</p>`));
 }
 
 // --- Haku ---
