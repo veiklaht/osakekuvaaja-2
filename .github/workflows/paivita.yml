@@ -1,0 +1,38 @@
+name: Päivitä sivu
+on:
+  schedule:
+    - cron: "17 22 * * 1-5"   # arki-iltaisin USA:n pörssin sulkeuduttua (UTC)
+  workflow_dispatch:
+  push:
+    paths: ["verkko/**", "laskenta.py", "tikkerit.csv", ".github/workflows/paivita.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: sivu
+  cancel-in-progress: false
+jobs:
+  paivita:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance==1.9.0 pandas==3.0.5 lxml
+      - name: Hae edellinen versio varalle
+        run: git clone --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY" /tmp/vanha || mkdir -p /tmp/vanha/data
+      - run: |
+          cp -r verkko/sivu /tmp/uusi
+          python verkko/paivita.py /tmp/uusi/data --vanha /tmp/vanha/data
+          touch /tmp/uusi/.nojekyll
+      - name: Julkaise gh-pages-haaraan
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/uusi
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Kurssit $(date -u +%F)"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" gh-pages

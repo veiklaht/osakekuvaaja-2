@@ -28,3 +28,14 @@ Streamlit Community Cloudissa päätiedosto on `streamlit_app.py` ja Python 3.12
 | `tikkerit.csv` | osakelista, johon voi lisätä rivejä |
 
 Testit: `pip install pytest && pytest`. Kokeilu keksityillä kursseilla: `OSAKEKUVAAJA_DEMO=1 streamlit run streamlit_app.py`.
+
+## Verkkosivu ilman Streamlitiä
+
+`verkko/sivu` on tavallinen verkkosivu. GitHub Actions (`.github/workflows/paivita.yml`) hakee kurssit arki-iltaisin
+skriptillä `verkko/paivita.py` ja julkaisee valmiin sivun haaraan `gh-pages`. Ajastus toimii vasta, kun työnkulku on
+`main`-haarassa. Uuden osakkeen saa mukaan lisäämällä rivin tiedostoon `tikkerit.csv`.
+
+Kokeilu omalla koneella keksityillä kursseilla:
+
+    python verkko/paivita.py verkko/sivu/data --demo
+    python -m http.server -d verkko/sivu
