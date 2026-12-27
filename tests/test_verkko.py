@@ -56,3 +56,9 @@ def test_12kk_paikkaa_puuttuvan_taseen_ja_hylkaa_vajaan_summan():
     r = paivita.liita_12kk(v, [{"v": 2026, "pv": "2026-09-30", "lv": 110, "tulos": 6, "kassa": 8}])[-1]
     assert r["velka"] == 7 and r["kassa"] == 8 and r["vanhat"] == ["velka"]
     assert len(paivita.liita_12kk(v, [{"v": 2026, "pv": "2026-06-30", "lv": 49, "tulos": 6}])) == 1
+
+
+def test_korit():
+    t = pd.read_csv(JUURI / "tikkerit.csv", keep_default_na=False)
+    assert (t[t.kori != ""].groupby("kori").size() >= 5).all()
+    assert (t[t.lista.isin(["ETF:t", "Indeksit"])].kori == "").all() and t.tikkeri.is_unique

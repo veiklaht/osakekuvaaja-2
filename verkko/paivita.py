@@ -39,7 +39,9 @@ HAKUSANAT = {
     "EQV1V.HE": "eq (oyj|plc)", "ALMA.HE": "alma media", "LASTIK.HE": "lassila", "LUMO.HE": "lumo (homes|kodit)|kojamo", "WRT1V.HE": "w[äa]rtsil[äa]",
     "METSB.HE": "mets[äa] board", "HUH1V.HE": "huhtam[äa]ki", "OMASP.HE": "oma s[äa][äa]st[öo]pankki|oma savings", "TYRES.HE": "nokian (tyres|renkaat)",
     "VIK1V.HE": "viking line", "FIA1S.HE": "finnair", "OR.PA": "l.or[ée]al", "HM-B.ST": "h&m|hennes", "ENI.MI": "eni", "DHL.DE": "dhl|deutsche post",
-    "DB1.DE": "deutsche b(oe|ö)rse", "SAN.MC": "santander", "WMT": "walmart", "SUMMA.HE": "summa defence", "SFOODS.HE": "solar foods"}
+    "DB1.DE": "deutsche b(oe|ö)rse", "SAN.MC": "santander", "WMT": "walmart", "NOTE.ST": "note ab", "ORA.PA": "orange sa|orange s.a", "OTIS": "otis (worldwide|elevator)", "CON.DE": "continental ag", "GM": "general motors|gm",
+    "SK.PA": "groupe seb", "MMT.PA": "m6|metropole television", "LSEG.L": "lseg|london stock exchange", "ORSTED.CO": "[øo]rsted", "NESN.SW": "nestl[ée]", "KNOW.ST": "knowit",
+    "RMS.PA": "herm[èe]s", "NYT": "new york times co", "LHA.DE": "lufthansa", "AF.PA": "air france", "SUMMA.HE": "summa defence", "SFOODS.HE": "solar foods"}
 MUU_YHTIO = {"VOLV-B.ST": "volvo cars?|volvo ceo|polestar"}  # sama nimi, eri yhtiö
 
 
@@ -236,7 +238,7 @@ def main():
     a.kohde.mkdir(parents=True, exist_ok=True)
     lista = pd.read_csv(JUURI / "tikkerit.csv", keep_default_na=False)
     rivit, tuoreita, puuttuu, uut, nyt = [], 0, [], {}, pd.Timestamp.now(tz="UTC")
-    for t, nimi, ryhma in zip(lista.tikkeri, lista.nimi, lista.lista):
+    for t, nimi, ryhma, kori in zip(lista.tikkeri, lista.nimi, lista.lista, lista.kori):
         f = tiedosto(t)
         try:
             tulos = (hae_demo if a.demo else hae_yahoo)(t)
@@ -263,7 +265,7 @@ def main():
             continue
         (a.kohde / f).write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
         rivit.append({"t": t, "n": nimi, "l": ryhma, "f": f} | yhteenveto(d) | ({"k": d["arvio"]["kunnossa"]} if d.get("arvio") else {})
-                     | ({"s": d["tiedot"]["sector"]} if ryhma not in ("ETF:t", "Indeksit") and d["tiedot"].get("sector") else {}))
+                     | ({"b": kori} if kori else {}))
         if ryhma not in ("ETF:t", "Indeksit"):
             raaka = [{"content": {"title": f"{nimi}: keksitty esimerkkiuutinen", "pubDate": nyt.isoformat(), "provider": {"displayName": "Esimerkki"},
                                   "canonicalUrl": {"url": "https://example.com/"}}}] if a.demo else hae_uutiset(t)

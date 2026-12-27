@@ -1,201 +1,320 @@
-tikkeri,nimi,lista,koko
-NDA-FI.HE,Nordea Bank Abp,Helsinki,Isot
-KNEBV.HE,KONE B,Helsinki,Isot
-NOKIA.HE,Nokia,Helsinki,Isot
-SAMPO.HE,Sampo,Helsinki,Isot
-FORTUM.HE,Fortum,Helsinki,Isot
-NESTE.HE,Neste,Helsinki,Isot
-UPM.HE,UPM-Kymmene,Helsinki,Isot
-METSO.HE,Metso,Helsinki,Isot
-ELISA.HE,Elisa,Helsinki,Isot
-WRT1V.HE,Wärtsilä,Helsinki,Isot
-KESKOB.HE,Kesko B,Helsinki,Isot
-ORNBV.HE,Orion B,Helsinki,Isot
-STERV.HE,Stora Enso R,Helsinki,Isot
-STEAV.HE,Stora Enso A,Helsinki,Isot
-KCR.HE,Konecranes,Helsinki,Keskisuuret
-VALMT.HE,Valmet,Helsinki,Keskisuuret
-HUH1V.HE,Huhtamäki,Helsinki,Keskisuuret
-KEMIRA.HE,Kemira,Helsinki,Keskisuuret
-LUMO.HE,Lumo Kodit (ent. Kojamo),Helsinki,Keskisuuret
-KALMAR.HE,Kalmar,Helsinki,Keskisuuret
-TIETO.HE,Tietoevry,Helsinki,Keskisuuret
-OUT1V.HE,Outokumpu,Helsinki,Keskisuuret
-SANOMA.HE,Sanoma,Helsinki,Keskisuuret
-VAIAS.HE,Vaisala,Helsinki,Keskisuuret
-TTALO.HE,Terveystalo,Helsinki,Keskisuuret
-TYRES.HE,Nokian Renkaat,Helsinki,Keskisuuret
-ALMA.HE,Alma Media,Helsinki,Pienet
-PUUILO.HE,Puuilo,Helsinki,Pienet
-FSKRS.HE,Fiskars,Helsinki,Pienet
-METSB.HE,Metsä Board B,Helsinki,Pienet
-QTCOM.HE,Qt Group,Helsinki,Pienet
-KEMPOWR.HE,Kempower,Helsinki,Pienet
-PON1V.HE,Ponsse,Helsinki,Pienet
-AKTIA.HE,Aktia,Helsinki,Pienet
-ALBBV.HE,Ålandsbanken B,Helsinki,Pienet
-HARVIA.HE,Harvia,Helsinki,Pienet
-SCANFL.HE,Scanfil,Helsinki,Pienet
-OLVAS.HE,Olvi A,Helsinki,Pienet
-YIT.HE,YIT,Helsinki,Pienet
-REG1V.HE,Revenio Group,Helsinki,Pienet
-MUSTI.HE,Musti Group,Helsinki,Pienet
-CTY1S.HE,Citycon,Helsinki,Pienet
-FIA1S.HE,Finnair,Helsinki,Pienet
-EVLI.HE,Evli,Helsinki,Pienet
-TOKMAN.HE,Tokmanni,Helsinki,Pienet
-MEKKO.HE,Marimekko,Helsinki,Pienet
-BITTI.HE,Bittium,Helsinki,Pienet
-EQV1V.HE,eQ,Helsinki,Pienet
-LINDEX.HE,Lindex Group,Helsinki,Pienet
-TALLINK.HE,AS Tallink Grupp,Helsinki,Pienet
-RAIKV.HE,Raisio K,Helsinki,Pienet
-RAIVV.HE,Raisio V,Helsinki,Pienet
-ATRAV.HE,Atria A,Helsinki,Pienet
-LASTIK.HE,Lassila & Tikanoja,Helsinki,Pienet
-LUOTEA.HE,Luotea,Helsinki,Pienet
-OMASP.HE,Oma Säästöpankki,Helsinki,Pienet
-PIHLIS.HE,Pihlajalinna,Helsinki,Pienet
-VIK1V.HE,Viking Line,Helsinki,Pienet
-ENENTO.HE,Enento Group,Helsinki,Pienet
-PAMPALO.HE,Endomines Finland,Helsinki,Pienet
-CAPMAN.HE,CapMan,Helsinki,Pienet
-RELAIS.HE,Relais Group,Helsinki,Pienet
-FSECURE.HE,F-Secure,Helsinki,Pienet
-ICP1V.HE,Incap,Helsinki,Pienet
-ETTE.HE,Etteplan,Helsinki,Pienet
-ADMCM.HE,Admicom,Helsinki,First North
-FARON.HE,Faron Pharmaceuticals,Helsinki,First North
-NXTMH.HE,Nexstim,Helsinki,First North
-EAGLE.HE,Eagle Filters Group,Helsinki,First North
-HRTIS.HE,Herantis Pharma,Helsinki,First North
-QPR1V.HE,QPR Software,Helsinki,First North
-SUMMA.HE,Summa Defence,Helsinki,First North
-CANATU.HE,Canatu,Helsinki,First North
-HEALTH.HE,Nightingale Health,Helsinki,First North
-SFOODS.HE,Solar Foods,Helsinki,First North
-PALLAS.HE,Pallas Air,Helsinki,First North
-VOLV-B.ST,Volvo B,Tukholma,Isot
-ERIC-B.ST,Ericsson B,Tukholma,Isot
-HM-B.ST,H&M,Tukholma,Isot
-SAND.ST,Sandvik,Tukholma,Isot
-ATCO-A.ST,Atlas Copco A,Tukholma,Isot
-ATCO-B.ST,Atlas Copco B,Tukholma,Isot
-ASSA-B.ST,Assa Abloy B,Tukholma,Isot
-INVE-B.ST,Investor B,Tukholma,Isot
-BOL.ST,Boliden,Tukholma,Isot
-ESSITY-B.ST,Essity B,Tukholma,Isot
-SCA-B.ST,SCA B,Tukholma,Isot
-HEXA-B.ST,Hexagon B,Tukholma,Isot
-SKF-B.ST,SKF B,Tukholma,Keskisuuret
-ELUX-B.ST,Electrolux B,Tukholma,Keskisuuret
-TEL2-B.ST,Tele2 B,Tukholma,Keskisuuret
-ALFA.ST,Alfa Laval,Tukholma,Keskisuuret
-SEB-A.ST,SEB A,Tukholma,Keskisuuret
-SWED-A.ST,Swedbank A,Tukholma,Keskisuuret
-EQT.ST,EQT AB,Tukholma,Pienet
-SINCH.ST,Sinch AB,Tukholma,Pienet
-NIBE-B.ST,NIBE Industrier B,Tukholma,Pienet
-AAPL,Apple,USA,Isot
-MSFT,Microsoft,USA,Isot
-AMZN,Amazon,USA,Isot
-GOOGL,Alphabet Class A,USA,Isot
-META,Meta Platforms,USA,Isot
-NVDA,NVIDIA,USA,Isot
-BRK-B,Berkshire Hathaway B,USA,Isot
-LLY,Eli Lilly,USA,Isot
-JPM,JPMorgan Chase,USA,Isot
-V,Visa,USA,Isot
-UNH,UnitedHealth,USA,Isot
-PG,Procter & Gamble,USA,Isot
-XOM,Exxon Mobil,USA,Isot
-MA,Mastercard,USA,Isot
-HD,Home Depot,USA,Isot
-ADBE,Adobe,USA,Keskisuuret
-PFE,Pfizer,USA,Keskisuuret
-MCD,McDonald's,USA,Keskisuuret
-NKE,Nike,USA,Keskisuuret
-ABNB,Airbnb,USA,Keskisuuret
-SPY,SPDR S&P 500 ETF,USA,Isot
-VOO,Vanguard S&P 500 ETF,USA,Isot
-TSLA,Tesla,USA,Isot
-AVGO,Broadcom,USA,Isot
-COST,Costco,USA,Isot
-PEP,PepsiCo,USA,Isot
-NFLX,Netflix,USA,Keskisuuret
-AMD,Advanced Micro Devices,USA,Keskisuuret
-INTC,Intel,USA,Keskisuuret
-CSCO,Cisco Systems,USA,Keskisuuret
-QCOM,Qualcomm,USA,Keskisuuret
-AMAT,Applied Materials,USA,Keskisuuret
-TXN,Texas Instruments,USA,Keskisuuret
-INTU,Intuit,USA,Keskisuuret
-SBUX,Starbucks,USA,Keskisuuret
-QQQ,Invesco QQQ,USA,Isot
-JNJ,Johnson & Johnson,USA,
-SAP.DE,SAP,Muu Eurooppa,
-ALV.DE,Allianz,Muu Eurooppa,
-BAYN.DE,Bayer,Muu Eurooppa,
-BAS.DE,BASF,Muu Eurooppa,
-BMW.DE,BMW,Muu Eurooppa,
-MBG.DE,Mercedes-Benz Group,Muu Eurooppa,
-DHL.DE,DHL Group,Muu Eurooppa,
-DB1.DE,Deutsche Boerse,Muu Eurooppa,
-IFX.DE,Infineon,Muu Eurooppa,
-RWE.DE,RWE,Muu Eurooppa,
-SIE.DE,Siemens,Muu Eurooppa,
-VOW3.DE,Volkswagen Pref,Muu Eurooppa,
-ADS.DE,Adidas,Muu Eurooppa,
-AIR.PA,Airbus,Muu Eurooppa,
-AI.PA,Air Liquide,Muu Eurooppa,
-BNP.PA,BNP Paribas,Muu Eurooppa,
-SAN.PA,Sanofi,Muu Eurooppa,
-SU.PA,Schneider Electric,Muu Eurooppa,
-OR.PA,L'Oréal,Muu Eurooppa,
-MC.PA,LVMH,Muu Eurooppa,
-DG.PA,Vinci,Muu Eurooppa,
-KER.PA,Kering,Muu Eurooppa,
-ENGI.PA,Engie,Muu Eurooppa,
-AZN.L,AstraZeneca,Muu Eurooppa,
-HSBA.L,HSBC,Muu Eurooppa,
-BARC.L,Barclays,Muu Eurooppa,
-BP.L,BP,Muu Eurooppa,
-SHEL.L,Shell,Muu Eurooppa,
-GSK.L,GSK,Muu Eurooppa,
-ULVR.L,Unilever,Muu Eurooppa,
-RIO.L,Rio Tinto,Muu Eurooppa,
-BATS.L,BAT,Muu Eurooppa,
-NG.L,National Grid,Muu Eurooppa,
-TSCO.L,Tesco,Muu Eurooppa,
-ASML.AS,ASML,Muu Eurooppa,
-PHIA.AS,Philips,Muu Eurooppa,
-RAND.AS,Randstad,Muu Eurooppa,
-ADYEN.AS,Adyen,Muu Eurooppa,
-ITX.MC,Inditex,Muu Eurooppa,
-SAN.MC,Banco Santander,Muu Eurooppa,
-BBVA.MC,BBVA,Muu Eurooppa,
-IBE.MC,Iberdrola,Muu Eurooppa,
-ENEL.MI,Enel,Muu Eurooppa,
-ENI.MI,ENI,Muu Eurooppa,
-ISP.MI,Intesa Sanpaolo,Muu Eurooppa,
-UCG.MI,UniCredit,Muu Eurooppa,
-VTI,Vanguard Total Market,ETF:t,
-IWM,iShares Russell 2000,ETF:t,
-EFA,iShares MSCI EAFE,ETF:t,
-EEM,iShares MSCI Emerging,ETF:t,
-EUNL.DE,iShares Core MSCI World UCITS (Acc),ETF:t,
-SXR8.DE,iShares Core S&P 500 UCITS (Acc),ETF:t,
-VWCE.DE,Vanguard FTSE All-World UCITS (Acc),ETF:t,
-CSPX.L,iShares Core S&P 500 UCITS (Acc),ETF:t,
-VUAG.L,Vanguard S&P 500 UCITS (Acc),ETF:t,
-VUSA.L,Vanguard S&P 500 UCITS (Dist),ETF:t,
-VEVE.L,Vanguard FTSE Developed World UCITS,ETF:t,
-IWDA.AS,iShares MSCI World UCITS (Acc),ETF:t,
-^GSPC,S&P 500,Indeksit,
-^NDX,Nasdaq 100,Indeksit,
-^DJI,Dow Jones Industrial Average,Indeksit,
-^STOXX50E,EuroStoxx 50,Indeksit,
-^GDAXI,DAX,Indeksit,
-^FCHI,CAC 40,Indeksit,
-^FTSE,FTSE 100,Indeksit,
-^OMXH25,OMX Helsinki 25,Indeksit,
+tikkeri,nimi,lista,koko,kori
+NDA-FI.HE,Nordea Bank Abp,Helsinki,Isot,Pohjoismaiset pankit
+KNEBV.HE,KONE B,Helsinki,Isot,Hissit ja rakennustekniikka
+NOKIA.HE,Nokia,Helsinki,Isot,Verkkolaitteet
+SAMPO.HE,Sampo,Helsinki,Isot,Vakuutus
+FORTUM.HE,Fortum,Helsinki,Isot,Sähköyhtiöt
+NESTE.HE,Neste,Helsinki,Isot,Öljy ja polttoaineet
+UPM.HE,UPM-Kymmene,Helsinki,Isot,Metsä ja pakkaukset
+METSO.HE,Metso,Helsinki,Isot,Konepajat ja työkoneet
+ELISA.HE,Elisa,Helsinki,Isot,Teleoperaattorit
+WRT1V.HE,Wärtsilä,Helsinki,Isot,Konepajat ja työkoneet
+KESKOB.HE,Kesko B,Helsinki,Isot,Vähittäiskauppa
+ORNBV.HE,Orion B,Helsinki,Isot,Suuret lääkeyhtiöt
+STERV.HE,Stora Enso R,Helsinki,Isot,Metsä ja pakkaukset
+STEAV.HE,Stora Enso A,Helsinki,Isot,Metsä ja pakkaukset
+KCR.HE,Konecranes,Helsinki,Keskisuuret,Konepajat ja työkoneet
+VALMT.HE,Valmet,Helsinki,Keskisuuret,Konepajat ja työkoneet
+HUH1V.HE,Huhtamäki,Helsinki,Keskisuuret,Metsä ja pakkaukset
+KEMIRA.HE,Kemira,Helsinki,Keskisuuret,Kemia
+LUMO.HE,Lumo Kodit (ent. Kojamo),Helsinki,Keskisuuret,Kiinteistöt
+KALMAR.HE,Kalmar,Helsinki,Keskisuuret,Konepajat ja työkoneet
+TIETO.HE,Tietoevry,Helsinki,Keskisuuret,IT-palvelut
+OUT1V.HE,Outokumpu,Helsinki,Keskisuuret,Kaivokset ja teräs
+SANOMA.HE,Sanoma,Helsinki,Keskisuuret,Media
+VAIAS.HE,Vaisala,Helsinki,Keskisuuret,Elektroniikka ja mittaus
+TTALO.HE,Terveystalo,Helsinki,Keskisuuret,Terveyspalvelut
+TYRES.HE,Nokian Renkaat,Helsinki,Keskisuuret,Autonosat ja renkaat
+ALMA.HE,Alma Media,Helsinki,Pienet,Media
+PUUILO.HE,Puuilo,Helsinki,Pienet,Vähittäiskauppa
+FSKRS.HE,Fiskars,Helsinki,Pienet,Kodin ja vapaa-ajan tuotteet
+METSB.HE,Metsä Board B,Helsinki,Pienet,Metsä ja pakkaukset
+QTCOM.HE,Qt Group,Helsinki,Pienet,Ohjelmistot
+KEMPOWR.HE,Kempower,Helsinki,Pienet,Sähkötekniikka
+PON1V.HE,Ponsse,Helsinki,Pienet,Konepajat ja työkoneet
+AKTIA.HE,Aktia,Helsinki,Pienet,Pohjoismaiset pankit
+ALBBV.HE,Ålandsbanken B,Helsinki,Pienet,Pohjoismaiset pankit
+HARVIA.HE,Harvia,Helsinki,Pienet,Kodin ja vapaa-ajan tuotteet
+SCANFL.HE,Scanfil,Helsinki,Pienet,Elektroniikka ja mittaus
+OLVAS.HE,Olvi A,Helsinki,Pienet,Elintarvikkeet ja juomat
+YIT.HE,YIT,Helsinki,Pienet,Rakentaminen ja suunnittelu
+REG1V.HE,Revenio Group,Helsinki,Pienet,Terveysteknologia
+MUSTI.HE,Musti Group,Helsinki,Pienet,Vähittäiskauppa
+CTY1S.HE,Citycon,Helsinki,Pienet,Kiinteistöt
+FIA1S.HE,Finnair,Helsinki,Pienet,Liikenne ja logistiikka
+EVLI.HE,Evli,Helsinki,Pienet,Varainhoito
+TOKMAN.HE,Tokmanni,Helsinki,Pienet,Vähittäiskauppa
+MEKKO.HE,Marimekko,Helsinki,Pienet,Vaatteet ja jalkineet
+BITTI.HE,Bittium,Helsinki,Pienet,Puolustus ja ilmailu
+EQV1V.HE,eQ,Helsinki,Pienet,Varainhoito
+LINDEX.HE,Lindex Group,Helsinki,Pienet,Vaatteet ja jalkineet
+TALLINK.HE,AS Tallink Grupp,Helsinki,Pienet,Liikenne ja logistiikka
+RAIKV.HE,Raisio K,Helsinki,Pienet,Elintarvikkeet ja juomat
+RAIVV.HE,Raisio V,Helsinki,Pienet,Elintarvikkeet ja juomat
+ATRAV.HE,Atria A,Helsinki,Pienet,Elintarvikkeet ja juomat
+LASTIK.HE,Lassila & Tikanoja,Helsinki,Pienet,Yrityspalvelut
+LUOTEA.HE,Luotea,Helsinki,Pienet,Yrityspalvelut
+OMASP.HE,Oma Säästöpankki,Helsinki,Pienet,Pohjoismaiset pankit
+PIHLIS.HE,Pihlajalinna,Helsinki,Pienet,Terveyspalvelut
+VIK1V.HE,Viking Line,Helsinki,Pienet,Liikenne ja logistiikka
+ENENTO.HE,Enento Group,Helsinki,Pienet,Yrityspalvelut
+PAMPALO.HE,Endomines Finland,Helsinki,Pienet,Kaivokset ja teräs
+CAPMAN.HE,CapMan,Helsinki,Pienet,Varainhoito
+RELAIS.HE,Relais Group,Helsinki,Pienet,Autonosat ja renkaat
+FSECURE.HE,F-Secure,Helsinki,Pienet,Ohjelmistot
+ICP1V.HE,Incap,Helsinki,Pienet,Elektroniikka ja mittaus
+ETTE.HE,Etteplan,Helsinki,Pienet,Rakentaminen ja suunnittelu
+ADMCM.HE,Admicom,Helsinki,First North,Ohjelmistot
+FARON.HE,Faron Pharmaceuticals,Helsinki,First North,Pienet lääke- ja terveysyhtiöt
+NXTMH.HE,Nexstim,Helsinki,First North,Terveysteknologia
+EAGLE.HE,Eagle Filters Group,Helsinki,First North,
+HRTIS.HE,Herantis Pharma,Helsinki,First North,Pienet lääke- ja terveysyhtiöt
+QPR1V.HE,QPR Software,Helsinki,First North,Ohjelmistot
+SUMMA.HE,Summa Defence,Helsinki,First North,Puolustus ja ilmailu
+CANATU.HE,Canatu,Helsinki,First North,
+HEALTH.HE,Nightingale Health,Helsinki,First North,Pienet lääke- ja terveysyhtiöt
+SFOODS.HE,Solar Foods,Helsinki,First North,
+PALLAS.HE,Pallas Air,Helsinki,First North,
+TAALA.HE,Taaleri,Helsinki,,Varainhoito
+SRV1V.HE,SRV,Helsinki,,Rakentaminen ja suunnittelu
+BIOBV.HE,Biohit,Helsinki,,Pienet lääke- ja terveysyhtiöt
+GOFORE.HE,Gofore,Helsinki,,IT-palvelut
+DIGIA.HE,Digia,Helsinki,,IT-palvelut
+VOLV-B.ST,Volvo B,Tukholma,Isot,Konepajat ja työkoneet
+ERIC-B.ST,Ericsson B,Tukholma,Isot,Verkkolaitteet
+HM-B.ST,H&M,Tukholma,Isot,Vaatteet ja jalkineet
+SAND.ST,Sandvik,Tukholma,Isot,Konepajat ja työkoneet
+ATCO-A.ST,Atlas Copco A,Tukholma,Isot,Konepajat ja työkoneet
+ATCO-B.ST,Atlas Copco B,Tukholma,Isot,Konepajat ja työkoneet
+ASSA-B.ST,Assa Abloy B,Tukholma,Isot,Hissit ja rakennustekniikka
+INVE-B.ST,Investor B,Tukholma,Isot,Sijoitusyhtiöt
+BOL.ST,Boliden,Tukholma,Isot,Kaivokset ja teräs
+ESSITY-B.ST,Essity B,Tukholma,Isot,Päivittäiset kulutustavarat
+SCA-B.ST,SCA B,Tukholma,Isot,Metsä ja pakkaukset
+HEXA-B.ST,Hexagon B,Tukholma,Isot,Elektroniikka ja mittaus
+SKF-B.ST,SKF B,Tukholma,Keskisuuret,Konepajat ja työkoneet
+ELUX-B.ST,Electrolux B,Tukholma,Keskisuuret,Kodin ja vapaa-ajan tuotteet
+TEL2-B.ST,Tele2 B,Tukholma,Keskisuuret,Teleoperaattorit
+ALFA.ST,Alfa Laval,Tukholma,Keskisuuret,Konepajat ja työkoneet
+SEB-A.ST,SEB A,Tukholma,Keskisuuret,Pohjoismaiset pankit
+SWED-A.ST,Swedbank A,Tukholma,Keskisuuret,Pohjoismaiset pankit
+EQT.ST,EQT AB,Tukholma,Pienet,Varainhoito
+SINCH.ST,Sinch AB,Tukholma,Pienet,Ohjelmistot
+NIBE-B.ST,NIBE Industrier B,Tukholma,Pienet,Hissit ja rakennustekniikka
+SHB-A.ST,Handelsbanken A,Tukholma,,Pohjoismaiset pankit
+INDU-C.ST,Industrivärden C,Tukholma,,Sijoitusyhtiöt
+LUND-B.ST,Lundbergföretagen B,Tukholma,,Sijoitusyhtiöt
+KINV-B.ST,Kinnevik B,Tukholma,,Sijoitusyhtiöt
+AZA.ST,Avanza,Tukholma,,Varainhoito
+EPI-A.ST,Epiroc A,Tukholma,,Konepajat ja työkoneet
+SKA-B.ST,Skanska B,Tukholma,,Rakentaminen ja suunnittelu
+NCC-B.ST,NCC B,Tukholma,,Rakentaminen ja suunnittelu
+PEAB-B.ST,Peab B,Tukholma,,Rakentaminen ja suunnittelu
+SWEC-B.ST,Sweco B,Tukholma,,Rakentaminen ja suunnittelu
+AFRY.ST,Afry,Tukholma,,Rakentaminen ja suunnittelu
+SECU-B.ST,Securitas B,Tukholma,,Yrityspalvelut
+COOR.ST,Coor,Tukholma,,Yrityspalvelut
+SAAB-B.ST,Saab B,Tukholma,,Puolustus ja ilmailu
+HOLM-B.ST,Holmen B,Tukholma,,Metsä ja pakkaukset
+BILL.ST,Billerud,Tukholma,,Metsä ja pakkaukset
+SSAB-B.ST,SSAB B,Tukholma,,Kaivokset ja teräs
+BIOA-B.ST,BioArctic B,Tukholma,,Pienet lääke- ja terveysyhtiöt
+CAMX.ST,Camurus,Tukholma,,Pienet lääke- ja terveysyhtiöt
+TELIA.ST,Telia,Tukholma,,Teleoperaattorit
+LIME.ST,Lime Technologies,Tukholma,,Ohjelmistot
+VIT-B.ST,Vitec B,Tukholma,,Ohjelmistot
+KNOW.ST,Knowit,Tukholma,,IT-palvelut
+NOTE.ST,Note,Tukholma,,Elektroniikka ja mittaus
+HANZA.ST,Hanza,Tukholma,,Elektroniikka ja mittaus
+AXFO.ST,Axfood,Tukholma,,Vähittäiskauppa
+CLAS-B.ST,Clas Ohlson B,Tukholma,,Vähittäiskauppa
+HUSQ-B.ST,Husqvarna B,Tukholma,,Kodin ja vapaa-ajan tuotteet
+THULE.ST,Thule,Tukholma,,Kodin ja vapaa-ajan tuotteet
+MEKO.ST,Meko,Tukholma,,Autonosat ja renkaat
+AMBEA.ST,Ambea,Tukholma,,Terveyspalvelut
+GETI-B.ST,Getinge B,Tukholma,,Terveysteknologia
+EKTA-B.ST,Elekta B,Tukholma,,Terveysteknologia
+BALD-B.ST,Balder B,Tukholma,,Kiinteistöt
+CAST.ST,Castellum,Tukholma,,Kiinteistöt
+DNB.OL,DNB,Norja ja Tanska,,Pohjoismaiset pankit
+DANSKE.CO,Danske Bank,Norja ja Tanska,,Pohjoismaiset pankit
+TRYG.CO,Tryg,Norja ja Tanska,,Vakuutus
+GJF.OL,Gjensidige,Norja ja Tanska,,Vakuutus
+ISS.CO,ISS,Norja ja Tanska,,Yrityspalvelut
+DSV.CO,DSV,Norja ja Tanska,,Liikenne ja logistiikka
+KOG.OL,Kongsberg Gruppen,Norja ja Tanska,,Puolustus ja ilmailu
+TEL.OL,Telenor,Norja ja Tanska,,Teleoperaattorit
+KIT.OL,Kitron,Norja ja Tanska,,Elektroniikka ja mittaus
+CARL-B.CO,Carlsberg B,Norja ja Tanska,,Elintarvikkeet ja juomat
+ORK.OL,Orkla,Norja ja Tanska,,Elintarvikkeet ja juomat
+EQNR.OL,Equinor,Norja ja Tanska,,Öljy ja polttoaineet
+NOVO-B.CO,Novo Nordisk B,Norja ja Tanska,,Suuret lääkeyhtiöt
+COLO-B.CO,Coloplast B,Norja ja Tanska,,Terveysteknologia
+DEMANT.CO,Demant,Norja ja Tanska,,Terveysteknologia
+ORSTED.CO,Ørsted,Norja ja Tanska,,Sähköyhtiöt
+AAPL,Apple,USA,Isot,Teknologiajätit
+MSFT,Microsoft,USA,Isot,Teknologiajätit
+AMZN,Amazon,USA,Isot,Teknologiajätit
+GOOGL,Alphabet Class A,USA,Isot,Teknologiajätit
+META,Meta Platforms,USA,Isot,Teknologiajätit
+NVDA,NVIDIA,USA,Isot,Puolijohteet
+BRK-B,Berkshire Hathaway B,USA,Isot,Sijoitusyhtiöt
+LLY,Eli Lilly,USA,Isot,Suuret lääkeyhtiöt
+JPM,JPMorgan Chase,USA,Isot,Kansainväliset suurpankit
+V,Visa,USA,Isot,Maksaminen ja pörssit
+UNH,UnitedHealth,USA,Isot,Terveyspalvelut
+PG,Procter & Gamble,USA,Isot,Päivittäiset kulutustavarat
+XOM,Exxon Mobil,USA,Isot,Öljy ja polttoaineet
+MA,Mastercard,USA,Isot,Maksaminen ja pörssit
+HD,Home Depot,USA,Isot,Vähittäiskauppa
+ADBE,Adobe,USA,Keskisuuret,Ohjelmistot
+PFE,Pfizer,USA,Keskisuuret,Suuret lääkeyhtiöt
+MCD,McDonald's,USA,Keskisuuret,Matkailu ja ravintolat
+NKE,Nike,USA,Keskisuuret,Vaatteet ja jalkineet
+ABNB,Airbnb,USA,Keskisuuret,Matkailu ja ravintolat
+SPY,SPDR S&P 500 ETF,USA,Isot,
+VOO,Vanguard S&P 500 ETF,USA,Isot,
+TSLA,Tesla,USA,Isot,Autonvalmistajat
+AVGO,Broadcom,USA,Isot,Puolijohteet
+COST,Costco,USA,Isot,Vähittäiskauppa
+PEP,PepsiCo,USA,Isot,Elintarvikkeet ja juomat
+NFLX,Netflix,USA,Keskisuuret,Teknologiajätit
+AMD,Advanced Micro Devices,USA,Keskisuuret,Puolijohteet
+INTC,Intel,USA,Keskisuuret,Puolijohteet
+CSCO,Cisco Systems,USA,Keskisuuret,Verkkolaitteet
+QCOM,Qualcomm,USA,Keskisuuret,Puolijohteet
+AMAT,Applied Materials,USA,Keskisuuret,Puolijohteet
+TXN,Texas Instruments,USA,Keskisuuret,Puolijohteet
+INTU,Intuit,USA,Keskisuuret,Ohjelmistot
+SBUX,Starbucks,USA,Keskisuuret,Matkailu ja ravintolat
+QQQ,Invesco QQQ,USA,Isot,
+JNJ,Johnson & Johnson,USA,,Suuret lääkeyhtiöt
+PYPL,PayPal,USA,,Maksaminen ja pörssit
+OTIS,Otis,USA,,Hissit ja rakennustekniikka
+BKNG,Booking Holdings,USA,,Matkailu ja ravintolat
+MAR,Marriott,USA,,Matkailu ja ravintolat
+CIEN,Ciena,USA,,Verkkolaitteet
+ANET,Arista Networks,USA,,Verkkolaitteet
+NYT,New York Times,USA,,Media
+ACN,Accenture,USA,,IT-palvelut
+WHR,Whirlpool,USA,,Kodin ja vapaa-ajan tuotteet
+TM,Toyota,USA,,Autonvalmistajat
+GM,General Motors,USA,,Autonvalmistajat
+VLO,Valero Energy,USA,,Öljy ja polttoaineet
+SAP.DE,SAP,Muu Eurooppa,,Ohjelmistot
+ALV.DE,Allianz,Muu Eurooppa,,Vakuutus
+BAYN.DE,Bayer,Muu Eurooppa,,Suuret lääkeyhtiöt
+BAS.DE,BASF,Muu Eurooppa,,Kemia
+BMW.DE,BMW,Muu Eurooppa,,Autonvalmistajat
+MBG.DE,Mercedes-Benz Group,Muu Eurooppa,,Autonvalmistajat
+DHL.DE,DHL Group,Muu Eurooppa,,Liikenne ja logistiikka
+DB1.DE,Deutsche Boerse,Muu Eurooppa,,Maksaminen ja pörssit
+IFX.DE,Infineon,Muu Eurooppa,,Puolijohteet
+RWE.DE,RWE,Muu Eurooppa,,Sähköyhtiöt
+SIE.DE,Siemens,Muu Eurooppa,,Sähkötekniikka
+VOW3.DE,Volkswagen Pref,Muu Eurooppa,,Autonvalmistajat
+ADS.DE,Adidas,Muu Eurooppa,,Vaatteet ja jalkineet
+AIR.PA,Airbus,Muu Eurooppa,,Puolustus ja ilmailu
+AI.PA,Air Liquide,Muu Eurooppa,,Kemia
+BNP.PA,BNP Paribas,Muu Eurooppa,,Kansainväliset suurpankit
+SAN.PA,Sanofi,Muu Eurooppa,,Suuret lääkeyhtiöt
+SU.PA,Schneider Electric,Muu Eurooppa,,Sähkötekniikka
+OR.PA,L'Oréal,Muu Eurooppa,,Päivittäiset kulutustavarat
+MC.PA,LVMH,Muu Eurooppa,,Luksus
+DG.PA,Vinci,Muu Eurooppa,,Rakentaminen ja suunnittelu
+KER.PA,Kering,Muu Eurooppa,,Luksus
+ENGI.PA,Engie,Muu Eurooppa,,Sähköyhtiöt
+AZN.L,AstraZeneca,Muu Eurooppa,,Suuret lääkeyhtiöt
+HSBA.L,HSBC,Muu Eurooppa,,Kansainväliset suurpankit
+BARC.L,Barclays,Muu Eurooppa,,Kansainväliset suurpankit
+BP.L,BP,Muu Eurooppa,,Öljy ja polttoaineet
+SHEL.L,Shell,Muu Eurooppa,,Öljy ja polttoaineet
+GSK.L,GSK,Muu Eurooppa,,Suuret lääkeyhtiöt
+ULVR.L,Unilever,Muu Eurooppa,,Päivittäiset kulutustavarat
+RIO.L,Rio Tinto,Muu Eurooppa,,Kaivokset ja teräs
+BATS.L,BAT,Muu Eurooppa,,Päivittäiset kulutustavarat
+NG.L,National Grid,Muu Eurooppa,,Sähköyhtiöt
+TSCO.L,Tesco,Muu Eurooppa,,Vähittäiskauppa
+ASML.AS,ASML,Muu Eurooppa,,Puolijohteet
+PHIA.AS,Philips,Muu Eurooppa,,Terveysteknologia
+RAND.AS,Randstad,Muu Eurooppa,,Yrityspalvelut
+ADYEN.AS,Adyen,Muu Eurooppa,,Maksaminen ja pörssit
+ITX.MC,Inditex,Muu Eurooppa,,Vaatteet ja jalkineet
+SAN.MC,Banco Santander,Muu Eurooppa,,Kansainväliset suurpankit
+BBVA.MC,BBVA,Muu Eurooppa,,Kansainväliset suurpankit
+IBE.MC,Iberdrola,Muu Eurooppa,,Sähköyhtiöt
+ENEL.MI,Enel,Muu Eurooppa,,Sähköyhtiöt
+ENI.MI,ENI,Muu Eurooppa,,Öljy ja polttoaineet
+ISP.MI,Intesa Sanpaolo,Muu Eurooppa,,Kansainväliset suurpankit
+UCG.MI,UniCredit,Muu Eurooppa,,Kansainväliset suurpankit
+CS.PA,AXA,Muu Eurooppa,,Vakuutus
+ZURN.SW,Zurich Insurance,Muu Eurooppa,,Vakuutus
+AMUN.PA,Amundi,Muu Eurooppa,,Varainhoito
+LSEG.L,LSEG,Muu Eurooppa,,Maksaminen ja pörssit
+SCHP.SW,Schindler,Muu Eurooppa,,Hissit ja rakennustekniikka
+ABBN.SW,ABB,Muu Eurooppa,,Sähkötekniikka
+LR.PA,Legrand,Muu Eurooppa,,Sähkötekniikka
+NEX.PA,Nexans,Muu Eurooppa,,Sähkötekniikka
+VIE.PA,Veolia,Muu Eurooppa,,Yrityspalvelut
+LHA.DE,Lufthansa,Muu Eurooppa,,Liikenne ja logistiikka
+AF.PA,Air France-KLM,Muu Eurooppa,,Liikenne ja logistiikka
+IAG.L,IAG,Muu Eurooppa,,Liikenne ja logistiikka
+RHM.DE,Rheinmetall,Muu Eurooppa,,Puolustus ja ilmailu
+BA.L,BAE Systems,Muu Eurooppa,,Puolustus ja ilmailu
+MNDI.L,Mondi,Muu Eurooppa,,Metsä ja pakkaukset
+AKZA.AS,Akzo Nobel,Muu Eurooppa,,Kemia
+EVK.DE,Evonik,Muu Eurooppa,,Kemia
+SIKA.SW,Sika,Muu Eurooppa,,Kemia
+MT.AS,ArcelorMittal,Muu Eurooppa,,Kaivokset ja teräs
+GLEN.L,Glencore,Muu Eurooppa,,Kaivokset ja teräs
+ANTO.L,Antofagasta,Muu Eurooppa,,Kaivokset ja teräs
+DTE.DE,Deutsche Telekom,Muu Eurooppa,,Teleoperaattorit
+ORA.PA,Orange,Muu Eurooppa,,Teleoperaattorit
+TFI.PA,TF1,Muu Eurooppa,,Media
+MMT.PA,M6,Muu Eurooppa,,Media
+CAP.PA,Capgemini,Muu Eurooppa,,IT-palvelut
+ZAL.DE,Zalando,Muu Eurooppa,,Vaatteet ja jalkineet
+PUM.DE,Puma,Muu Eurooppa,,Vaatteet ja jalkineet
+RMS.PA,Hermès,Muu Eurooppa,,Luksus
+MONC.MI,Moncler,Muu Eurooppa,,Luksus
+BRBY.L,Burberry,Muu Eurooppa,,Luksus
+CFR.SW,Richemont,Muu Eurooppa,,Luksus
+AD.AS,Ahold Delhaize,Muu Eurooppa,,Vähittäiskauppa
+SK.PA,SEB (kodinkoneet),Muu Eurooppa,,Kodin ja vapaa-ajan tuotteet
+RNO.PA,Renault,Muu Eurooppa,,Autonvalmistajat
+ML.PA,Michelin,Muu Eurooppa,,Autonosat ja renkaat
+CON.DE,Continental,Muu Eurooppa,,Autonosat ja renkaat
+PIRC.MI,Pirelli,Muu Eurooppa,,Autonosat ja renkaat
+HEIA.AS,Heineken,Muu Eurooppa,,Elintarvikkeet ja juomat
+NESN.SW,Nestlé,Muu Eurooppa,,Elintarvikkeet ja juomat
+BN.PA,Danone,Muu Eurooppa,,Elintarvikkeet ja juomat
+BEI.DE,Beiersdorf,Muu Eurooppa,,Päivittäiset kulutustavarat
+HEN3.DE,Henkel,Muu Eurooppa,,Päivittäiset kulutustavarat
+TTE.PA,TotalEnergies,Muu Eurooppa,,Öljy ja polttoaineet
+FRE.DE,Fresenius,Muu Eurooppa,,Terveyspalvelut
+FME.DE,Fresenius Medical Care,Muu Eurooppa,,Terveyspalvelut
+VNA.DE,Vonovia,Muu Eurooppa,,Kiinteistöt
+LEG.DE,LEG Immobilien,Muu Eurooppa,,Kiinteistöt
+URW.PA,Unibail-Rodamco-Westfield,Muu Eurooppa,,Kiinteistöt
+EOAN.DE,E.ON,Muu Eurooppa,,Sähköyhtiöt
+VER.VI,Verbund,Muu Eurooppa,,Sähköyhtiöt
+VTI,Vanguard Total Market,ETF:t,,
+IWM,iShares Russell 2000,ETF:t,,
+EFA,iShares MSCI EAFE,ETF:t,,
+EEM,iShares MSCI Emerging,ETF:t,,
+EUNL.DE,iShares Core MSCI World UCITS (Acc),ETF:t,,
+SXR8.DE,iShares Core S&P 500 UCITS (Acc),ETF:t,,
+VWCE.DE,Vanguard FTSE All-World UCITS (Acc),ETF:t,,
+CSPX.L,iShares Core S&P 500 UCITS (Acc),ETF:t,,
+VUAG.L,Vanguard S&P 500 UCITS (Acc),ETF:t,,
+VUSA.L,Vanguard S&P 500 UCITS (Dist),ETF:t,,
+VEVE.L,Vanguard FTSE Developed World UCITS,ETF:t,,
+IWDA.AS,iShares MSCI World UCITS (Acc),ETF:t,,
+^GSPC,S&P 500,Indeksit,,
+^NDX,Nasdaq 100,Indeksit,,
+^DJI,Dow Jones Industrial Average,Indeksit,,
+^STOXX50E,EuroStoxx 50,Indeksit,,
+^GDAXI,DAX,Indeksit,,
+^FCHI,CAC 40,Indeksit,,
+^FTSE,FTSE 100,Indeksit,,
+^OMXH25,OMX Helsinki 25,Indeksit,,

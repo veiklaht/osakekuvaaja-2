@@ -119,17 +119,17 @@ async function opasnakyma(ulos) {
   }
 }
 
-// --- Vertailu omaan alaan: kaikki sivun yhtiöt samalta alalta, 10 vuoden trendit ---
-const ALAT = { "Basic Materials": "perusteollisuus", "Communication Services": "viestintä ja media", "Consumer Cyclical": "kulutustavarat ja kauppa", "Consumer Defensive": "päivittäistavarat", Energy: "energia", "Financial Services": "rahoitus", Healthcare: "terveydenhuolto", Industrials: "teollisuus", "Real Estate": "kiinteistöt", Technology: "teknologia", Utilities: "sähkö- ja yhdyskuntapalvelut" };
+// --- Vertailu omaan alaan: käsin tehdyt korit tiedostossa tikkerit.csv, 10 vuoden trendit ---
 const TOINEN_SARJA = new Set(["STEAV.HE", "RAIKV.HE", "ATCO-B.ST"]); // sama yhtiö vain kerran
 const mediaani = a => { const b = [...a].sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : (b[i - 1] + b[i]) / 2; };
 function ala(t) {
-  const o = mista.get(t); if (!o.s || !("z" in o)) return null;
-  const m = lista.filter(x => x.s === o.s && "z" in x && !TOINEN_SARJA.has(x.t) && x.n.replace(/ [A-Z]$/, "") !== o.n.replace(/ [A-Z]$/, ""));
-  return m.length < 5 ? null : { n: ALAT[o.s] || o.s, kpl: m.length, ero: mediaani(m.map(x => x.ero)), z: mediaani(m.map(x => x.z)) };
+  const o = mista.get(t); if (!o.b || !("z" in o)) return null;
+  const m = lista.filter(x => x.b === o.b && "z" in x && !TOINEN_SARJA.has(x.t) && x.n.replace(/ [A-Z]$/, "") !== o.n.replace(/ [A-Z]$/, ""));
+  return m.length < 4 ? null : { n: o.b, m, kpl: m.length, ero: mediaani(m.map(x => x.ero)), z: mediaani(m.map(x => x.z)) };
 }
 function alaOsio(ulos, t) {
-  const a = ala(t), o = mista.get(t); if (!a) return;
+  const a = ala(t), o = mista.get(t);
+  if (!a) { if (!o.b) ulos.append(el('<p class="hiljaa" style="margin-top:20px">Yhtiölle ei ole vertailukoria, koska riittävän samanlaisia pörssiyhtiöitä ei löytynyt.</p>')); return; }
   const e = o.z - a.z;
   const tulkinta = o.z <= -1 && a.z <= -.5 ? "Koko ala on trendinsä alla, joten lasku ei koske vain tätä yhtiötä."
     : o.z <= -1 ? "Ala ei ole laskenut mukana, joten syy on luultavasti yhtiössä. Tällaiset osakkeet ovat aiemmin tuottaneet jatkossakin keskimäärin muita heikommin."
@@ -137,6 +137,10 @@ function alaOsio(ulos, t) {
     : o.z >= 1 ? "Yhtiö on noussut selvästi alaansa enemmän."
     : Math.abs(e) < .75 ? "Osake on kulkenut suunnilleen alansa mukana." : e > 0 ? "Osake on ollut alaansa vahvempi." : "Osake on ollut alaansa heikompi.";
   ulos.append(el(`<h3>Oma ala: ${esc(a.n)} ${ohjenappi("ala")}</h3>`), el(`<p>10 vuoden trendistään osake on nyt ${pros(o.ero)} ja alan ${a.kpl} muuta yhtiötä keskimäärin ${pros(a.ero)}. ${tulkinta}</p>`));
+  const dt = el(`<details><summary>Ketkä ovat vertailussa?</summary></details>`), r = [...a.m].sort((x, y) => x.z - y.z);
+  const tl = taulu(["Osake", "Trendistä", "Tuotto/v"], r.map(x => [x.n, pros(x.ero), pros(x.tuotto)]));
+  tl.querySelectorAll("tbody tr").forEach((tr, i) => { const b = el(`<button>${esc(r[i].n)}</button>`); b.onclick = () => { aseta({ o: r[i].t }); scrollTo(0, 0); }; tr.firstChild.replaceChildren(b); });
+  dt.append(tl); ulos.append(dt);
 }
 
 // --- Miten yhtiö voi? ---
