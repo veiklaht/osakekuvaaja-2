@@ -17,7 +17,7 @@ KCR.HE,Konecranes,Helsinki,Keskisuuret
 VALMT.HE,Valmet,Helsinki,Keskisuuret
 HUH1V.HE,Huhtamäki,Helsinki,Keskisuuret
 KEMIRA.HE,Kemira,Helsinki,Keskisuuret
-KOJAMO.HE,Kojamo,Helsinki,Keskisuuret
+LUMO.HE,Lumo Kodit (ent. Kojamo),Helsinki,Keskisuuret
 KALMAR.HE,Kalmar,Helsinki,Keskisuuret
 TIETO.HE,Tietoevry,Helsinki,Keskisuuret
 OUT1V.HE,Outokumpu,Helsinki,Keskisuuret
@@ -52,33 +52,32 @@ TALLINK.HE,AS Tallink Grupp,Helsinki,Pienet
 RAIKV.HE,Raisio K,Helsinki,Pienet
 RAIVV.HE,Raisio V,Helsinki,Pienet
 ATRAV.HE,Atria A,Helsinki,Pienet
-LAT1V.HE,Lassila & Tikanoja,Helsinki,Pienet
+LASTIK.HE,Lassila & Tikanoja,Helsinki,Pienet
+LUOTEA.HE,Luotea,Helsinki,Pienet
 OMASP.HE,Oma Säästöpankki,Helsinki,Pienet
 PIHLIS.HE,Pihlajalinna,Helsinki,Pienet
 VIK1V.HE,Viking Line,Helsinki,Pienet
 ENENTO.HE,Enento Group,Helsinki,Pienet
 PAMPALO.HE,Endomines Finland,Helsinki,Pienet
 CAPMAN.HE,CapMan,Helsinki,Pienet
-WITH.HE,WithSecure,Helsinki,Pienet
 RELAIS.HE,Relais Group,Helsinki,Pienet
 FSECURE.HE,F-Secure,Helsinki,Pienet
 ICP1V.HE,Incap,Helsinki,Pienet
 ETTE.HE,Etteplan,Helsinki,Pienet
 ADMCM.HE,Admicom,Helsinki,First North
 FARON.HE,Faron Pharmaceuticals,Helsinki,First North
-NEXSTM.HE,Nexstim,Helsinki,First North
+NXTMH.HE,Nexstim,Helsinki,First North
 EAGLE.HE,Eagle Filters Group,Helsinki,First North
-HERANTIS.HE,Herantis Pharma,Helsinki,First North
+HRTIS.HE,Herantis Pharma,Helsinki,First North
 QPR1V.HE,QPR Software,Helsinki,First North
 SUMMA.HE,Summa Defence,Helsinki,First North
 CANATU.HE,Canatu,Helsinki,First North
 HEALTH.HE,Nightingale Health,Helsinki,First North
 SFOODS.HE,Solar Foods,Helsinki,First North
-PIIPPO.HE,Piippo,Helsinki,First North
 PALLAS.HE,Pallas Air,Helsinki,First North
 VOLV-B.ST,Volvo B,Tukholma,Isot
 ERIC-B.ST,Ericsson B,Tukholma,Isot
-HMB.ST,H&M,Tukholma,Isot
+HM-B.ST,H&M,Tukholma,Isot
 SAND.ST,Sandvik,Tukholma,Isot
 ATCO-A.ST,Atlas Copco A,Tukholma,Isot
 ATCO-B.ST,Atlas Copco B,Tukholma,Isot
@@ -89,7 +88,7 @@ ESSITY-B.ST,Essity B,Tukholma,Isot
 SCA-B.ST,SCA B,Tukholma,Isot
 HEXA-B.ST,Hexagon B,Tukholma,Isot
 SKF-B.ST,SKF B,Tukholma,Keskisuuret
-ELECTROLUX-B.ST,Electrolux B,Tukholma,Keskisuuret
+ELUX-B.ST,Electrolux B,Tukholma,Keskisuuret
 TEL2-B.ST,Tele2 B,Tukholma,Keskisuuret
 ALFA.ST,Alfa Laval,Tukholma,Keskisuuret
 SEB-A.ST,SEB A,Tukholma,Keskisuuret
