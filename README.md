@@ -39,3 +39,6 @@ Kokeilu omalla koneella keksityillä kursseilla:
 
     python verkko/paivita.py verkko/sivu/data --demo
     python -m http.server -d verkko/sivu
+
+Tilinpäätösluvut haetaan Yahoosta viikon välein ja vanhat vuodet säilyvät `gh-pages`-haaran datassa. Ehdot "perusasiat kunnossa"
+-suodattimelle ovat funktiossa `laskenta.arvio`, ja mittarien selitykset tiedostossa `verkko/sivu/opas.js`.

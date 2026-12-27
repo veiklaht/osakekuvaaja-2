@@ -81,6 +81,23 @@ function kaavio(el, o) {
   let w = el.clientWidth;
   new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; piirra(); } }).observe(el);
 }
+/* Pienet vuosipylväät, luku jokaisen päällä: [[nimi, arvo]], muoto(arvo) */
+function vuosipylvaat(el, rivit, muoto, kuvaus) {
+  el.className = "kaavio";
+  function piirra() {
+    const W = el.clientWidth; if (!W) return;
+    const H = 150, a = rivit.map(r => r[1]), lo = Math.min(0, ...a), hi = Math.max(0, ...a), v0 = hi - lo || 1, yla = 20, ala = lo < 0 ? 38 : 22;
+    const Y = v => yla + (hi - v) / v0 * (H - yla - ala), l = W / rivit.length, w = Math.min(24, l * .5);
+    let s = `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--himmea)"/>`;
+    rivit.forEach(([n, v], i) => {
+      const x = l * i + (l - w) / 2, p = Y(0), k = Y(v), r = Math.min(4, Math.abs(p - k)), m = v >= 0 ? 1 : -1;
+      s += `<path d="M${x} ${p}V${k + m * r}Q${x} ${k} ${x + r} ${k}H${x + w - r}Q${x + w} ${k} ${x + w} ${k + m * r}V${p}Z" fill="var(--${v < 0 ? "miinus" : "s1"})"/><text x="${x + w / 2}" y="${v >= 0 ? k - 5 : k + 14}" text-anchor="middle" class="arvo">${muoto(v)}</text><text x="${x + w / 2}" y="${H - 4}" text-anchor="middle">${n}</text>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(kuvaus + ": " + rivit.map(r => `${r[0]} ${muoto(r[1])}`).join(", "))}">${s}</svg>`;
+  }
+  piirra(); let w = el.clientWidth;
+  new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; piirra(); } }).observe(el);
+}
 function pylvaat(el, rivit) { // [[nimi, arvo, selite]]
   el.className = "kaavio";
   const W = el.clientWidth, H = 230, lo = Math.min(0, ...rivit.map(r => r[1])), hi = Math.max(0, ...rivit.map(r => r[1]), .01);

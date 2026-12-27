@@ -128,3 +128,44 @@ def tulosreaktiot(s: pd.Series, ajat: list[pd.Timestamp], sulkutunti: int, enint
         if len(rivit) == enintaan:
             break
     return pd.DataFrame(rivit, columns=["Tulospäivä", "Kurssipäivä", "Muutos"])
+
+
+# --- Tilinpäätökset: onko yhtiö kunnossa? ---
+# Vuosi on sanakirja: v (vuosi tai "12 kk"), pv, lv (liikevaihto), lt (liiketulos), tulos, kassa, vapaa, opo, velka (nettovelka), ebitda
+
+VELKARAJA = 3.0
+TULOSRAJA = 0.5
+
+
+def arvio(vuodet: list[dict], sektori: str = "") -> dict | None:
+    """Neljä avointa ehtoa. Kohta on True, False tai None (ei voi arvioida)."""
+    if len(vuodet) < 2:
+        return None
+    vuodet = vuodet[-5:]  # historia pitenee vuosien myötä, mutta arvio koskee viime vuosia
+    nyt, ennen = vuodet[-1], vuodet[:-1]
+    # Pankeilla ja vakuutusyhtiöillä velka ja kassavirta kuuluvat liiketoimintaan, kiinteistöyhtiöillä velka on aina suuri
+    rahoitus = sektori == "Financial Services"
+    kiinteisto = sektori == "Real Estate"
+    tulokset = [v["tulos"] for v in vuodet if v.get("tulos") is not None]
+    voitto = None
+    if len(tulokset) >= 2 and nyt.get("tulos") is not None:
+        voitto = nyt["tulos"] > 0 and sum(t > 0 for t in tulokset) >= 0.75 * len(tulokset)
+    avain = "lt" if nyt.get("lt") is not None and any(v.get("lt") is not None for v in ennen) else "tulos"
+    vanhat = [v[avain] for v in ennen if v.get(avain) is not None]
+    pysyvyys = None
+    if vanhat and nyt.get(avain) is not None:
+        ka = sum(vanhat) / len(vanhat)
+        pysyvyys = nyt[avain] > 0 and nyt[avain] >= TULOSRAJA * ka
+    kassa = None if rahoitus or nyt.get("kassa") is None else nyt["kassa"] > 0
+    velka = suhde = None
+    if not rahoitus and nyt.get("velka") is not None:
+        if nyt.get("ebitda") and nyt["ebitda"] > 0:
+            suhde = nyt["velka"] / nyt["ebitda"]
+        if not kiinteisto:
+            velka = True if nyt["velka"] <= 0 else suhde is not None and suhde <= VELKARAJA
+    kohdat = {"voitto": voitto, "pysyvyys": pysyvyys, "kassa": kassa, "velka": velka}
+    if voitto is None or pysyvyys is None or (not rahoitus and not kiinteisto and (kassa is None or velka is None)):
+        kunnossa = False if False in kohdat.values() else None
+    else:
+        kunnossa = False not in kohdat.values()
+    return {"kunnossa": kunnossa, "kohdat": kohdat, "suhde": None if suhde is None else round(suhde, 2), "mittari": avain}

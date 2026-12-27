@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="tyyli.css">
 </head>
 <body>
-<header><h1>Osakekuvaaja</h1><p id="paivitetty"></p></header>
+<header><h1>Osakekuvaaja</h1><p id="paivitetty"></p><button id="opasnappi" class="linkki">Opas</button></header>
 <nav id="nakymat" aria-label="Näkymä"></nav>
 <main id="sisus" aria-live="polite"><p class="hiljaa">Ladataan…</p></main>
 <footer id="alaviite"></footer>
@@ -20,6 +20,8 @@
   <div class="hakurivi"><input id="hakukentta" type="search" placeholder="Hae nimellä tai tikkerillä" aria-label="Hae osaketta" autocomplete="off"><button id="sulje">Sulje</button></div>
   <div id="tulokset"></div>
 </dialog>
+<dialog id="ohje" aria-labelledby="ohjeotsikko"><div id="ohjesisus"></div></dialog>
+<script src="opas.js"></script>
 <script src="laskenta.js"></script>
 <script src="kaavio.js"></script>
 <script src="sovellus.js"></script>

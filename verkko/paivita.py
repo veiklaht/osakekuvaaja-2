@@ -19,6 +19,11 @@ sys.path.insert(0, str(JUURI))
 import laskenta as la
 
 SULKUTUNNIT = {"America": 16, "Europe/Helsinki": 18}
+RIVIT = {  # oma nimi: (taulu, Yahoon rivit paremmuusjärjestyksessä)
+    "lv": ("tulos", ["Total Revenue", "Operating Revenue"]), "lt": ("tulos", ["Operating Income"]),
+    "tulos": ("tulos", ["Net Income Common Stockholders", "Net Income"]), "ebitda": ("tulos", ["EBITDA", "Normalized EBITDA"]),
+    "kassa": ("kassa", ["Operating Cash Flow"]), "vapaa": ("kassa", ["Free Cash Flow"]),
+    "opo": ("tase", ["Stockholders Equity", "Common Stock Equity"])}
 KENTAT = ["longName", "country", "sector", "industry", "marketCap", "enterpriseValue", "fullTimeEmployees", "currency",
           "previousClose", "dayHigh", "dayLow", "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "forwardEps", "forwardPE",
           "trailingPegRatio", "dividendRate", "dividendYield", "recommendationKey"]
@@ -60,6 +65,71 @@ def uutiset(tikkeri: str, nimi: str, raaka: list, nyt: pd.Timestamp) -> list:
         nahty.add(otsikko)
         ulos.append([aika.isoformat(), otsikko, (c.get("provider") or {}).get("displayName") or "", osoite])
     return sorted(ulos, reverse=True)[:5]
+
+
+def vuosiluvut(tulos: dict, tase: dict, kassa: dict) -> list[dict]:
+    """Yahoon taulut {päivä: {rivi: arvo}} muotoon [{v, pv, lv, lt, ...}], vanhin ensin."""
+    taulut, ulos = {"tulos": tulos, "tase": tase, "kassa": kassa}, []
+    for pv in sorted(tulos):
+        def luku(t, *nimet):
+            return next((x for n in nimet if (x := taulut[t].get(pv, {}).get(n)) is not None and x == x), None)
+
+        r = {k: luku(t, *n) for k, (t, n) in RIVIT.items()}
+        if r["ebitda"] is None and (e := luku("tulos", "EBIT")) is not None and (p := luku("tulos", "Reconciled Depreciation")) is not None:
+            r["ebitda"] = e + p
+        velat, rahat = luku("tase", "Total Debt"), luku("tase", "Cash Cash Equivalents And Short Term Investments", "Cash And Cash Equivalents")
+        r["velka"] = velat - (rahat or 0) if velat is not None else -rahat if rahat is not None else None
+        if r["tulos"] is None:
+            continue
+        ulos.append({"v": int(pv[:4]), "pv": pv} | {k: float(f"{x:.5g}") for k, x in r.items() if x is not None})
+    return ulos
+
+
+def liita_12kk(vuodet: list[dict], ttm: list[dict]) -> list[dict]:
+    """Viimeisten 12 kuukauden luvut perään, jos ne ovat selvästi tilinpäätöstä tuoreemmat."""
+    if vuodet and ttm and (pd.Timestamp(ttm[-1]["pv"]) - pd.Timestamp(vuodet[-1]["pv"])).days > 60:
+        return vuodet + [ttm[-1] | {"v": "12 kk"}]
+    return vuodet
+
+
+def hae_tilinpaatos(tikkeri: str, vanha: dict | None) -> dict | None:
+    """Haetaan viikon välein. Aiemmin talletetut vuodet säilyvät, joten historia pitenee ajan myötä."""
+    import yfinance as yf
+
+    nyt = pd.Timestamp.now(tz="UTC").tz_localize(None)
+    if vanha and (nyt - pd.Timestamp(vanha["haettu"])).days < 7:
+        return vanha
+    t = yf.Ticker(tikkeri)
+
+    def taulu(nimi):
+        try:
+            x = getattr(t, nimi)
+            return {str(c)[:10]: {i: float(v) for i, v in x[c].items() if v == v and v is not None} for c in x.columns}
+        except Exception as e:
+            print(f"  {tikkeri}: {nimi} {type(e).__name__}", flush=True)
+            return {}
+
+    tase = taulu("balance_sheet")
+    vuodet = vuosiluvut(taulu("income_stmt"), tase, taulu("cashflow"))
+    if not vuodet:
+        return vanha
+    # Taseessa ei ole 12 kk:n lukua, vaan viimeisin neljännes. Päivän on oltava sama kuin tuloslaskelmassa.
+    ttm = vuosiluvut(taulu("ttm_income_stmt"), taulu("quarterly_balance_sheet"), taulu("ttm_cashflow"))
+    uudet = {r["v"] for r in vuodet}
+    vuodet = [r for r in (vanha or {}).get("vuodet", []) if r["v"] != "12 kk" and r["v"] not in uudet and r["v"] < min(uudet)] + vuodet
+    try:
+        valuutta = (t.info or {}).get("financialCurrency") or ""
+    except Exception:
+        valuutta = (vanha or {}).get("valuutta", "")
+    return {"haettu": str(nyt.date()), "valuutta": valuutta, "vuodet": liita_12kk(vuodet, ttm)}
+
+
+def demo_tilinpaatos(tikkeri: str) -> dict:
+    r = np.random.default_rng(zlib.crc32(tikkeri.encode()))
+    lv = r.uniform(5e8, 2e10)
+    vuodet = [{"v": 2022 + i, "pv": f"{2022 + i}-12-31", "lv": lv * (1 + .05 * i), "lt": lv * r.uniform(-.02, .15), "tulos": lv * r.uniform(-.02, .1),
+               "kassa": lv * r.uniform(.02, .15), "vapaa": lv * .03, "opo": lv * .5, "velka": lv * r.uniform(-.1, .5), "ebitda": lv * .14} for i in range(4)]
+    return {"haettu": "2026-12-27", "valuutta": "EUR", "vuodet": vuodet}
 
 
 def hae_uutiset(tikkeri: str) -> list:
@@ -169,15 +239,25 @@ def main():
         except Exception as e:  # yksi rikkinäinen osake ei saa pysäyttää muita
             print(f"  {t}: {type(e).__name__}: {e}", flush=True)
             d = None
+        edellinen = json.loads((a.vanha / f).read_text()) if a.vanha and (a.vanha / f).exists() else {}
         if d:
             tuoreita += 1
+            if ryhma not in ("ETF:t", "Indeksit"):
+                try:
+                    tp = demo_tilinpaatos(t) if a.demo else hae_tilinpaatos(t, edellinen.get("tilinpaatos"))
+                except Exception as e:
+                    print(f"  {t}: tilinpäätös {type(e).__name__}: {e}", flush=True)
+                    tp = edellinen.get("tilinpaatos")
+                if tp:
+                    d["tilinpaatos"] = tp
+                    d["arvio"] = la.arvio(tp["vuodet"], d["tiedot"].get("sector", ""))
         elif a.vanha and (a.vanha / f).exists():
             d = json.loads((a.vanha / f).read_text())
         if not d:
             puuttuu.append(t)
             continue
         (a.kohde / f).write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
-        rivit.append({"t": t, "n": nimi, "l": ryhma, "f": f} | yhteenveto(d))
+        rivit.append({"t": t, "n": nimi, "l": ryhma, "f": f} | yhteenveto(d) | ({"k": d["arvio"]["kunnossa"]} if d.get("arvio") else {}))
         if ryhma not in ("ETF:t", "Indeksit"):
             raaka = [{"content": {"title": f"{nimi}: keksitty esimerkkiuutinen", "pubDate": nyt.isoformat(), "provider": {"displayName": "Esimerkki"},
                                   "canonicalUrl": {"url": "https://example.com/"}}}] if a.demo else hae_uutiset(t)
@@ -188,6 +268,7 @@ def main():
     print(f"Tuoreita {tuoreita}/{len(lista)}, puuttuu: {', '.join(puuttuu) or '-'}")
     if tuoreita < len(lista) * 0.5:
         sys.exit("Alle puolet kursseista saatiin, sivua ei päivitetä.")
+    print(f"Kunnossa {sum(r.get('k') is True for r in rivit)}, ei {sum(r.get('k') is False for r in rivit)}, ei arviota {sum(r.get('k') is None for r in rivit)}")
     print(f"Uutisia {sum(map(len, uut.values()))}, yhtiöitä {len(uut)}")
     (a.kohde / "uutiset.json").write_text(json.dumps(uut, separators=(",", ":"), ensure_ascii=False))
     (a.kohde / "lista.json").write_text(json.dumps({

@@ -41,3 +41,11 @@ def test_uutissuodatin():
     assert f("VOLV-B.ST", "Volvo B", u("Volvo Cars sells plant"), u("Volvo Trucks order")) == ["Volvo Trucks order"]
     assert f("DHL.DE", "Deutsche Post", u("Deutsche Bank rises"), u("Deutsche Post rises"), u("DHL grows")) == ["Deutsche Post rises", "DHL grows"]
     assert f("NOKIA.HE", "Nokia") == [] and paivita.uutiset("NOKIA.HE", "Nokia", None, nyt) == []
+
+
+def test_tilinpaatos_yahoon_tauluista():
+    t = {"2024-12-31": {"Total Revenue": 100.0, "Net Income": 5.0, "EBIT": 8.0, "Reconciled Depreciation": 4.0}, "2023-12-31": {"Total Revenue": 90.0}}
+    v = paivita.vuosiluvut(t, {"2024-12-31": {"Total Debt": 30.0, "Cash And Cash Equivalents": 40.0}}, {})
+    assert v == [{"v": 2024, "pv": "2024-12-31", "lv": 100, "tulos": 5, "ebitda": 12, "velka": -10}]
+    assert [r["v"] for r in paivita.liita_12kk(v, [{"v": 2025, "pv": "2025-09-30", "tulos": 6}])] == [2024, "12 kk"]
+    assert len(paivita.liita_12kk(v, [{"v": 2024, "pv": "2024-12-31", "tulos": 6}])) == 1

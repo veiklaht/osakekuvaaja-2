@@ -71,3 +71,25 @@ def test_tulosreaktio_ennen_ja_jalkeen_sulkemisen():
     assert f("2026-02-05 16:05").Muutos[0] == pytest.approx(-0.10)
     assert f("2026-02-06 17:00").Kurssipäivä[0] == pd.Timestamp("2026-02-09")
     assert f("2026-05-01 08:00").empty
+
+
+def vuosi(v=2025, **k):
+    return {"v": v, "tulos": 10, "lt": 15, "kassa": 20, "velka": 30, "ebitda": 25} | k
+
+
+def test_arvio_kunnossa_ja_hylkays():
+    ok = [vuosi(2022), vuosi(2023), vuosi(2024), vuosi()]
+    assert la.arvio(ok)["kunnossa"] is True and la.arvio(ok)["suhde"] == 1.2
+    for muutos, kohta in (({"tulos": -1}, "voitto"), ({"lt": 7}, "pysyvyys"), ({"kassa": -1}, "kassa"), ({"velka": 100}, "velka"), ({"ebitda": -5}, "velka")):
+        a = la.arvio(ok[:-1] + [vuosi(**muutos)])
+        assert a["kunnossa"] is False and a["kohdat"][kohta] is False
+
+
+def test_arvio_poikkeukset():
+    pankki = [{"v": v, "tulos": 10, "velka": 900, "kassa": -50} for v in (2023, 2024, 2025)]
+    a = la.arvio(pankki, "Financial Services")
+    assert a["kunnossa"] is True and a["kohdat"]["velka"] is None and a["mittari"] == "tulos"
+    assert la.arvio([vuosi(2024), vuosi(velka=500)], "Real Estate")["kohdat"]["velka"] is None
+    assert la.arvio([vuosi(2024), {"v": 2025, "tulos": 10, "lt": 15}])["kunnossa"] is None
+    assert la.arvio([vuosi()]) is None
+    assert la.arvio([vuosi(2024), vuosi(velka=-5, ebitda=-1)])["kohdat"]["velka"] is True
