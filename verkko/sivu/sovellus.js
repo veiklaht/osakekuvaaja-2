@@ -132,12 +132,12 @@ function alaOsio(ulos, t) {
   if (!a) { if (!o.b) ulos.append(el('<p class="hiljaa" style="margin-top:20px">Yhtiölle ei ole vertailukoria, koska riittävän samanlaisia pörssiyhtiöitä ei löytynyt.</p>')); return; }
   const e = o.z - a.z;
   const tulkinta = o.z <= -1 && a.z <= -.5 ? "Koko ala on trendinsä alla, joten lasku ei koske vain tätä yhtiötä."
-    : o.z <= -1 ? "Ala ei ole laskenut mukana, joten syy on luultavasti yhtiössä. Tällaiset osakkeet ovat aiemmin tuottaneet jatkossakin keskimäärin muita heikommin."
+    : o.z <= -1 ? "Ala ei ole laskenut mukana, joten syy on luultavasti yhtiössä."
     : o.z >= 1 && a.z >= .5 ? "Koko ala on trendinsä yllä, joten nousu ei koske vain tätä yhtiötä."
     : o.z >= 1 ? "Yhtiö on noussut selvästi alaansa enemmän."
     : Math.abs(e) < .75 ? "Osake on kulkenut suunnilleen alansa mukana." : e > 0 ? "Osake on ollut alaansa vahvempi." : "Osake on ollut alaansa heikompi.";
   ulos.append(el(`<h3>Oma ala: ${esc(a.n)} ${ohjenappi("ala")}</h3>`), el(`<p>10 vuoden trendistään osake on nyt ${pros(o.ero)} ja alan ${a.kpl} muuta yhtiötä keskimäärin ${pros(a.ero)}. ${tulkinta}</p>`));
-  const dt = el(`<details><summary>Ketkä ovat vertailussa?</summary></details>`), r = [...a.m].sort((x, y) => x.z - y.z);
+  const dt = el(`<details><summary>Ketkä ovat vertailussa?</summary></details>`), r = [...a.m].sort((x, y) => x.ero - y.ero);
   const tl = taulu(["Osake", "Trendistä", "Tuotto/v"], r.map(x => [x.n, pros(x.ero), pros(x.tuotto)]));
   tl.querySelectorAll("tbody tr").forEach((tr, i) => { const b = el(`<button>${esc(r[i].n)}</button>`); b.onclick = () => { aseta({ o: r[i].t }); scrollTo(0, 0); }; tr.firstChild.replaceChildren(b); });
   dt.append(tl); ulos.append(dt);
