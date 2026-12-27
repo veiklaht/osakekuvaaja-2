@@ -262,7 +262,8 @@ def main():
             puuttuu.append(t)
             continue
         (a.kohde / f).write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
-        rivit.append({"t": t, "n": nimi, "l": ryhma, "f": f} | yhteenveto(d) | ({"k": d["arvio"]["kunnossa"]} if d.get("arvio") else {}))
+        rivit.append({"t": t, "n": nimi, "l": ryhma, "f": f} | yhteenveto(d) | ({"k": d["arvio"]["kunnossa"]} if d.get("arvio") else {})
+                     | ({"s": d["tiedot"]["sector"]} if ryhma not in ("ETF:t", "Indeksit") and d["tiedot"].get("sector") else {}))
         if ryhma not in ("ETF:t", "Indeksit"):
             raaka = [{"content": {"title": f"{nimi}: keksitty esimerkkiuutinen", "pubDate": nyt.isoformat(), "provider": {"displayName": "Esimerkki"},
                                   "canonicalUrl": {"url": "https://example.com/"}}}] if a.demo else hae_uutiset(t)

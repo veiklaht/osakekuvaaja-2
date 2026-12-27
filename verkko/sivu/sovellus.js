@@ -4,7 +4,7 @@ const JAKSOT = { "1 v": 1, "5 v": 5, "10 v": 10, "20 v": 20, "Kaikki": 0 };
 const RUUTUJAKSOT = { "1 kk": 30, "3 kk": 91, "6 kk": 182, "1 v": 365, "5 v": 1826, "10 v": 3652, "15 v": 5479 };
 const YHTIOJAKSOT = { "1 kk": 30, "6 kk": 182, "YTD": -1, "1 v": 365, "5 v": 1826 };
 const MAX = 5;
-let lista = [], mista = new Map(), ajo = 0, etsi = { l: "Helsinki", j: "Eniten alle", k: "Kaikki" }, log = true, ruutujakso = "5 v";
+let lista = [], mista = new Map(), ajo = 0, etsi = { l: "Helsinki", j: "Eniten alle", k: "Perusasiat kunnossa" }, log = true, ruutujakso = "5 v";
 let tila_ = { n: "Osake", j: "10 v", o: "NOKIA.HE", v: ["NOKIA.HE", "SAMPO.HE", "^GSPC"], r: [["NOKIA.HE", "5 v"], ["SAMPO.HE", "5 v"], ["AAPL", "5 v"]], k: "1 kk" };
 
 // --- Tila osoitteessa, viimeisin myös selaimen muistissa ---
@@ -119,6 +119,26 @@ async function opasnakyma(ulos) {
   }
 }
 
+// --- Vertailu omaan alaan: kaikki sivun yhtiöt samalta alalta, 10 vuoden trendit ---
+const ALAT = { "Basic Materials": "perusteollisuus", "Communication Services": "viestintä ja media", "Consumer Cyclical": "kulutustavarat ja kauppa", "Consumer Defensive": "päivittäistavarat", Energy: "energia", "Financial Services": "rahoitus", Healthcare: "terveydenhuolto", Industrials: "teollisuus", "Real Estate": "kiinteistöt", Technology: "teknologia", Utilities: "sähkö- ja yhdyskuntapalvelut" };
+const TOINEN_SARJA = new Set(["STEAV.HE", "RAIKV.HE", "ATCO-B.ST"]); // sama yhtiö vain kerran
+const mediaani = a => { const b = [...a].sort((x, y) => x - y), i = b.length >> 1; return b.length % 2 ? b[i] : (b[i - 1] + b[i]) / 2; };
+function ala(t) {
+  const o = mista.get(t); if (!o.s || !("z" in o)) return null;
+  const m = lista.filter(x => x.s === o.s && "z" in x && !TOINEN_SARJA.has(x.t) && x.n.replace(/ [A-Z]$/, "") !== o.n.replace(/ [A-Z]$/, ""));
+  return m.length < 5 ? null : { n: ALAT[o.s] || o.s, kpl: m.length, ero: mediaani(m.map(x => x.ero)), z: mediaani(m.map(x => x.z)) };
+}
+function alaOsio(ulos, t) {
+  const a = ala(t), o = mista.get(t); if (!a) return;
+  const e = o.z - a.z;
+  const tulkinta = o.z <= -1 && a.z <= -.5 ? "Koko ala on trendinsä alla, joten lasku ei koske vain tätä yhtiötä."
+    : o.z <= -1 ? "Ala ei ole laskenut mukana, joten syy on luultavasti yhtiössä. Tällaiset osakkeet ovat aiemmin tuottaneet jatkossakin keskimäärin muita heikommin."
+    : o.z >= 1 && a.z >= .5 ? "Koko ala on trendinsä yllä, joten nousu ei koske vain tätä yhtiötä."
+    : o.z >= 1 ? "Yhtiö on noussut selvästi alaansa enemmän."
+    : Math.abs(e) < .75 ? "Osake on kulkenut suunnilleen alansa mukana." : e > 0 ? "Osake on ollut alaansa vahvempi." : "Osake on ollut alaansa heikompi.";
+  ulos.append(el(`<h3>Oma ala: ${esc(a.n)} ${ohjenappi("ala")}</h3>`), el(`<p>10 vuoden trendistään osake on nyt ${pros(o.ero)} ja alan ${a.kpl} muuta yhtiötä keskimäärin ${pros(a.ero)}. ${tulkinta}</p>`));
+}
+
 // --- Miten yhtiö voi? ---
 const iso = x => { const a = Math.abs(x), [r, m] = [[1e12, " bilj."], [1e9, " mrd."], [1e6, " milj."], [1, ""]].find(q => a >= q[0]) || [1, ""]; return nf(x / r, a / r < 10 && r > 1 ? 1 : 0).replace("-", "−") + m; };
 function yhtioOsio(ulos, piirto, d) {
@@ -201,7 +221,7 @@ async function osake(ulos, piirto) {
   if (tr) ulos.append(el(`<p class="hiljaa">Katkoviiva on trendi, harmaa alue tavallinen vaihtelu (sisempi ±1σ, ulompi ±2σ). ${ohjenappi("sigma")}</p>`));
   const p = pudotus(s);
   ulos.append(el(`<dl class="luvut"><div><dt>Kurssi ${pvm(viim(s.d))}</dt><dd>${nf(viim(s.y), 2)} ${esc(d.valuutta)}</dd></div><div><dt>Tuotto vuodessa ${ohjenappi("tuotto")}</dt><dd>${pros(vuosituotto(s))}</dd></div><div><dt>Syvin pudotus ${ohjenappi("pudotus")}</dt><dd>${pros(Math.min(...p))}</dd></div><div><dt>Huipusta nyt</dt><dd>${pros(viim(p))}</dd></div></dl>`));
-  if (!["ETF:t", "Indeksit"].includes(mista.get(o).l)) yhtioOsio(ulos, piirto, d);
+  if (!["ETF:t", "Indeksit"].includes(mista.get(o).l)) { alaOsio(ulos, o); yhtioOsio(ulos, piirto, d); }
   const k2 = el("<div></div>"); ulos.append(el("<h3>Pudotus huipusta</h3>"), k2);
   piirto.push(() => kaavio(k2, { d: s.d, viivat: [{ y: p, vari: "--s1", nimi: "Huipusta", alue: true }], h: 160, nolla: true, muoto: x => `${nf(x * 100)} %`, kuvaus: "Pudotus huipusta" }));
   const b = el(`<button class="linkki">${log ? "Näytä tavallinen asteikko" : "Näytä log-asteikko (tasaväliset prosentit)"}</button>`); b.onclick = () => { log = !log; piirra(); };
@@ -243,9 +263,10 @@ async function etsinakyma(ulos) {
   const uusin = Math.max(...osa.map(o => o.vika)), tuore = osa.filter(o => uusin - o.vika <= 21);
   const k = etsi.j === "Eniten alle" ? 1 : -1, rivit = tuore.filter(o => "z" in o && (!vain || o.k === true)).sort((a, b) => k * (a.z - b.z));
   if (vain) ulos.append(el(`<p class="hiljaa">${rivit.length} / ${tuore.filter(o => "z" in o).length} yhtiötä tekee voittoa, eikä tulos ole romahtanut tai velka liian suuri. Karkea seula, ei ostolista. ${ohjenappi("kunnossa")}</p>`));
+  if (yhtioita && etsi.j === "Eniten alle") ulos.append(el(`<p class="huomio">Halvalta näyttävä ei ole sama kuin hyvä ostos. ${etsi.l === "Helsinki" ? "Näin kauas trendistä jääneet Helsingin osakkeet ovat aiemmin tuottaneet keskimäärin muita heikommin." : "Testissämme trendistä jääminen ei ole ennustanut muita parempaa tuottoa."} ${ohjenappi("testi")}</p>`));
   const t = taulu(["Osake", "Trendistä", "σ", "Tuotto/v"], rivit.map(o => [o.n, pros(o.ero), (o.z < 0 ? "−" : "+") + nf(Math.abs(o.z), 1), pros(o.tuotto)]));
-  t.querySelectorAll("tbody tr").forEach((tr, i) => { const b = el(`<button>${esc(rivit[i].n)}</button>`); b.onclick = () => aseta({ n: "Osake", o: rivit[i].t, j: "10 v" }); tr.firstChild.replaceChildren(b); });
-  ulos.append(t, el(`<p class="hiljaa">σ kertoo eron suhteessa osakkeen tavalliseen vaihteluun. Alle −2 tai yli +2 on harvinaista. ${ohjenappi("sigma")}</p>`));
+  t.querySelectorAll("tbody tr").forEach((tr, i) => { const b = el(`<button>${esc(rivit[i].n)}</button>`), a = ala(rivit[i].t); b.onclick = () => aseta({ n: "Osake", o: rivit[i].t, j: "10 v" }); tr.firstChild.replaceChildren(b); if (a) tr.firstChild.append(el(`<small class="ala">Ala ${pros(a.ero)}</small>`)); });
+  ulos.append(t, el(`<p class="hiljaa">σ kertoo eron suhteessa osakkeen tavalliseen vaihteluun. Alle −2 tai yli +2 on harvinaista. Ala kertoo, kuinka kaukana trendistään saman alan yhtiöt ovat keskimäärin. ${ohjenappi("sigma")}</p>`));
   const lyh = rivit.filter(o => o.vuosia < 9.5).map(o => `${o.n} (${nf(o.vuosia)} v)`), ei = tuore.filter(o => !("z" in o)).map(o => o.n), vanha = osa.filter(o => uusin - o.vika > 21).map(o => o.n);
   for (const [n, x] of [["Trendi lyhyemmästä historiasta", lyh], ["Alle 3 vuoden historia, ei mukana", ei], ["Ei tuoreita kursseja", vanha]]) if (x.length) ulos.append(el(`<p class="hiljaa">${n}: ${esc(x.join(", "))}.</p>`));
 }
