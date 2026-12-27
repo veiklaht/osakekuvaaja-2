@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id), sisus = $("sisus");
-const NAKYMAT = ["Osake", "Vertaa", "Etsi", "Ruudukko", "Yhtiö"];
+const NAKYMAT = ["Osake", "Vertaa", "Etsi", "Ruudukko", "Yhtiö", "Uutiset"];
 const JAKSOT = { "1 v": 1, "5 v": 5, "10 v": 10, "20 v": 20, "Kaikki": 0 };
 const RUUTUJAKSOT = { "1 kk": 30, "3 kk": 91, "6 kk": 182, "1 v": 365, "5 v": 1826, "10 v": 3652, "15 v": 5479 };
 const YHTIOJAKSOT = { "1 kk": 30, "6 kk": 182, "YTD": -1, "1 v": 365, "5 v": 1826 };
@@ -215,12 +215,36 @@ async function yhtio(ulos, piirto) {
   piirto.push(() => pylvaat(p, [...d.tulokset].reverse().map(r => { const q = new Date(r[0] * 864e5); return [`${q.getUTCMonth() + 1}/${String(q.getUTCFullYear()).slice(2)}`, r[2], `${pvm(r[1])}: ${pros(r[2])}`]; })));
 }
 
+let uutisdata;
+function haeUutiset() {
+  uutisdata ||= fetch("data/uutiset.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+  uutisdata.catch(() => uutisdata = null);
+  return uutisdata;
+}
+async function uutisnakyma(ulos) {
+  ulos.append(el("<h2>Omien osakkeiden uutiset</h2>"));
+  const yhtiot = omat.filter(t => !["ETF:t", "Indeksit"].includes(mista.get(t).l));
+  if (!yhtiot.length) return ulos.append(el("<p>Lisää ensin omia osakkeita: avaa osake ja paina tähteä ☆. Niiden uutiset kootaan tähän.</p>"));
+  const data = await haeUutiset(), rivit = new Map();
+  for (const t of yhtiot) for (const [aika, otsikko, lahde, url] of data[t] || []) {
+    if (!url.startsWith("https://")) continue;
+    if (rivit.has(url)) rivit.get(url).t.push(t); else rivit.set(url, { aika, otsikko, lahde, url, t: [t] });
+  }
+  const lista_ = [...rivit.values()].sort((a, b) => b.aika.localeCompare(a.aika)).slice(0, 40);
+  for (const u of lista_) ulos.append(el(`<a class="uutinen" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer"><small>${esc(u.t.map(nimi).join(", "))}</small><b lang="en">${esc(u.otsikko)}</b><small>${esc(u.lahde)}${u.lahde ? " · " : ""}${new Date(u.aika).toLocaleDateString("fi-FI")}</small></a>`));
+  if (!lista_.length) ulos.append(el("<p>Omista osakkeistasi ei ole tuoreita englanninkielisiä otsikoita.</p>"));
+  else ulos.append(el('<p class="hiljaa" style="margin-top:12px">Otsikot tulevat Yahoo Financesta ja päivittyvät arki-iltaisin. Mukana ovat vain otsikot, joissa yhtiö mainitaan. Osa on mielipidekirjoituksia.</p>'));
+  const s = el('<div class="sirut"></div>');
+  for (const t of yhtiot) s.append(el(`<a class="siru" href="https://news.google.com/search?${esc(new URLSearchParams({ q: `"${nimi(t).replace(/\s*\(.*?\)|\s+[ABRKV]$/g, "")}" osake`, hl: "fi", gl: "FI", ceid: "FI:fi" }))}" target="_blank" rel="noopener noreferrer">${esc(nimi(t))} ↗</a>`));
+  ulos.append(el("<h3>Suomenkieliset uutiset</h3>"), el('<p class="hiljaa">Avaa yhtiön tuoreet uutiset Google Uutisissa.</p>'), s);
+}
+
 async function piirra() {
   const nro = ++ajo, nav = $("nakymat"); nav.replaceChildren();
   for (const n of NAKYMAT) { const b = el(`<button ${n === tila_.n ? 'aria-current="page"' : ""}>${n}</button>`); b.onclick = () => aseta({ n }); nav.append(b); }
   document.body.classList.toggle("levea", tila_.n === "Ruudukko");
   const ulos = document.createDocumentFragment(), piirto = [];
-  try { await { Osake: osake, Vertaa: vertaa, Etsi: etsinakyma, Ruudukko: ruudukko, Yhtiö: yhtio }[tila_.n](ulos, piirto); }
+  try { await { Osake: osake, Vertaa: vertaa, Etsi: etsinakyma, Ruudukko: ruudukko, Yhtiö: yhtio, Uutiset: uutisnakyma }[tila_.n](ulos, piirto); }
   catch (e) { console.error(e); ulos.append(el('<p class="huomio">Kurssit eivät latautuneet. Tarkista verkkoyhteys ja kokeile uudelleen.</p>')); }
   if (nro !== ajo) return;
   sisus.replaceChildren(ulos); piirto.forEach(f => f());

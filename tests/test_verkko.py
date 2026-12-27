@@ -31,3 +31,13 @@ def test_js_vastaa_pythonia(vuodet):
 def test_tiedostonimet_ovat_yksilollisia():
     t = pd.read_csv(JUURI / "tikkerit.csv", keep_default_na=False).tikkeri
     assert len({paivita.tiedosto(x) for x in t}) == len(t)
+
+
+def test_uutissuodatin():
+    nyt = pd.Timestamp("2026-12-27", tz="UTC")
+    u = lambda o, pv="2026-12-20T10:00:00Z", url="https://a.fi/1": {"content": {"title": o, "pubDate": pv, "canonicalUrl": {"url": url}}}
+    f = lambda t, n, *x: [r[1] for r in paivita.uutiset(t, n, list(x), nyt)]
+    assert f("NOKIA.HE", "Nokia", u("Nokia wins deal"), u("Nokian Tyres falls"), u("3 European Stocks"), u("Nokia old", "2026-01-01T00:00:00Z"), u("Nokia bad", url="javascript:x")) == ["Nokia wins deal"]
+    assert f("VOLV-B.ST", "Volvo B", u("Volvo Cars sells plant"), u("Volvo Trucks order")) == ["Volvo Trucks order"]
+    assert f("DHL.DE", "Deutsche Post", u("Deutsche Bank rises"), u("Deutsche Post rises"), u("DHL grows")) == ["Deutsche Post rises", "DHL grows"]
+    assert f("NOKIA.HE", "Nokia") == [] and paivita.uutiset("NOKIA.HE", "Nokia", None, nyt) == []
