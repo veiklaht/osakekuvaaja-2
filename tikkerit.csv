@@ -1,0 +1,202 @@
+tikkeri,nimi,lista,koko
+NDA-FI.HE,Nordea Bank Abp,Helsinki,Isot
+KNEBV.HE,KONE B,Helsinki,Isot
+NOKIA.HE,Nokia,Helsinki,Isot
+SAMPO.HE,Sampo,Helsinki,Isot
+FORTUM.HE,Fortum,Helsinki,Isot
+NESTE.HE,Neste,Helsinki,Isot
+UPM.HE,UPM-Kymmene,Helsinki,Isot
+METSO.HE,Metso,Helsinki,Isot
+ELISA.HE,Elisa,Helsinki,Isot
+WRT1V.HE,Wärtsilä,Helsinki,Isot
+KESKOB.HE,Kesko B,Helsinki,Isot
+ORNBV.HE,Orion B,Helsinki,Isot
+STERV.HE,Stora Enso R,Helsinki,Isot
+STEAV.HE,Stora Enso A,Helsinki,Isot
+KCR.HE,Konecranes,Helsinki,Keskisuuret
+VALMT.HE,Valmet,Helsinki,Keskisuuret
+HUH1V.HE,Huhtamäki,Helsinki,Keskisuuret
+KEMIRA.HE,Kemira,Helsinki,Keskisuuret
+KOJAMO.HE,Kojamo,Helsinki,Keskisuuret
+KALMAR.HE,Kalmar,Helsinki,Keskisuuret
+TIETO.HE,Tietoevry,Helsinki,Keskisuuret
+OUT1V.HE,Outokumpu,Helsinki,Keskisuuret
+SANOMA.HE,Sanoma,Helsinki,Keskisuuret
+VAIAS.HE,Vaisala,Helsinki,Keskisuuret
+TTALO.HE,Terveystalo,Helsinki,Keskisuuret
+TYRES.HE,Nokian Renkaat,Helsinki,Keskisuuret
+ALMA.HE,Alma Media,Helsinki,Pienet
+PUUILO.HE,Puuilo,Helsinki,Pienet
+FSKRS.HE,Fiskars,Helsinki,Pienet
+METSB.HE,Metsä Board B,Helsinki,Pienet
+QTCOM.HE,Qt Group,Helsinki,Pienet
+KEMPOWR.HE,Kempower,Helsinki,Pienet
+PON1V.HE,Ponsse,Helsinki,Pienet
+AKTIA.HE,Aktia,Helsinki,Pienet
+ALBBV.HE,Ålandsbanken B,Helsinki,Pienet
+HARVIA.HE,Harvia,Helsinki,Pienet
+SCANFL.HE,Scanfil,Helsinki,Pienet
+OLVAS.HE,Olvi A,Helsinki,Pienet
+YIT.HE,YIT,Helsinki,Pienet
+REG1V.HE,Revenio Group,Helsinki,Pienet
+MUSTI.HE,Musti Group,Helsinki,Pienet
+CTY1S.HE,Citycon,Helsinki,Pienet
+FIA1S.HE,Finnair,Helsinki,Pienet
+EVLI.HE,Evli,Helsinki,Pienet
+TOKMAN.HE,Tokmanni,Helsinki,Pienet
+MEKKO.HE,Marimekko,Helsinki,Pienet
+BITTI.HE,Bittium,Helsinki,Pienet
+EQV1V.HE,eQ,Helsinki,Pienet
+LINDEX.HE,Lindex Group,Helsinki,Pienet
+TALLINK.HE,AS Tallink Grupp,Helsinki,Pienet
+RAIKV.HE,Raisio K,Helsinki,Pienet
+RAIVV.HE,Raisio V,Helsinki,Pienet
+ATRAV.HE,Atria A,Helsinki,Pienet
+LAT1V.HE,Lassila & Tikanoja,Helsinki,Pienet
+OMASP.HE,Oma Säästöpankki,Helsinki,Pienet
+PIHLIS.HE,Pihlajalinna,Helsinki,Pienet
+VIK1V.HE,Viking Line,Helsinki,Pienet
+ENENTO.HE,Enento Group,Helsinki,Pienet
+PAMPALO.HE,Endomines Finland,Helsinki,Pienet
+CAPMAN.HE,CapMan,Helsinki,Pienet
+WITH.HE,WithSecure,Helsinki,Pienet
+RELAIS.HE,Relais Group,Helsinki,Pienet
+FSECURE.HE,F-Secure,Helsinki,Pienet
+ICP1V.HE,Incap,Helsinki,Pienet
+ETTE.HE,Etteplan,Helsinki,Pienet
+ADMCM.HE,Admicom,Helsinki,First North
+FARON.HE,Faron Pharmaceuticals,Helsinki,First North
+NEXSTM.HE,Nexstim,Helsinki,First North
+EAGLE.HE,Eagle Filters Group,Helsinki,First North
+HERANTIS.HE,Herantis Pharma,Helsinki,First North
+QPR1V.HE,QPR Software,Helsinki,First North
+SUMMA.HE,Summa Defence,Helsinki,First North
+CANATU.HE,Canatu,Helsinki,First North
+HEALTH.HE,Nightingale Health,Helsinki,First North
+SFOODS.HE,Solar Foods,Helsinki,First North
+PIIPPO.HE,Piippo,Helsinki,First North
+PALLAS.HE,Pallas Air,Helsinki,First North
+VOLV-B.ST,Volvo B,Tukholma,Isot
+ERIC-B.ST,Ericsson B,Tukholma,Isot
+HMB.ST,H&M,Tukholma,Isot
+SAND.ST,Sandvik,Tukholma,Isot
+ATCO-A.ST,Atlas Copco A,Tukholma,Isot
+ATCO-B.ST,Atlas Copco B,Tukholma,Isot
+ASSA-B.ST,Assa Abloy B,Tukholma,Isot
+INVE-B.ST,Investor B,Tukholma,Isot
+BOL.ST,Boliden,Tukholma,Isot
+ESSITY-B.ST,Essity B,Tukholma,Isot
+SCA-B.ST,SCA B,Tukholma,Isot
+HEXA-B.ST,Hexagon B,Tukholma,Isot
+SKF-B.ST,SKF B,Tukholma,Keskisuuret
+ELECTROLUX-B.ST,Electrolux B,Tukholma,Keskisuuret
+TEL2-B.ST,Tele2 B,Tukholma,Keskisuuret
+ALFA.ST,Alfa Laval,Tukholma,Keskisuuret
+SEB-A.ST,SEB A,Tukholma,Keskisuuret
+SWED-A.ST,Swedbank A,Tukholma,Keskisuuret
+EQT.ST,EQT AB,Tukholma,Pienet
+SINCH.ST,Sinch AB,Tukholma,Pienet
+NIBE-B.ST,NIBE Industrier B,Tukholma,Pienet
+AAPL,Apple,USA,Isot
+MSFT,Microsoft,USA,Isot
+AMZN,Amazon,USA,Isot
+GOOGL,Alphabet Class A,USA,Isot
+META,Meta Platforms,USA,Isot
+NVDA,NVIDIA,USA,Isot
+BRK-B,Berkshire Hathaway B,USA,Isot
+LLY,Eli Lilly,USA,Isot
+JPM,JPMorgan Chase,USA,Isot
+V,Visa,USA,Isot
+UNH,UnitedHealth,USA,Isot
+PG,Procter & Gamble,USA,Isot
+XOM,Exxon Mobil,USA,Isot
+MA,Mastercard,USA,Isot
+HD,Home Depot,USA,Isot
+ADBE,Adobe,USA,Keskisuuret
+PFE,Pfizer,USA,Keskisuuret
+MCD,McDonald's,USA,Keskisuuret
+NKE,Nike,USA,Keskisuuret
+ABNB,Airbnb,USA,Keskisuuret
+SPY,SPDR S&P 500 ETF,USA,Isot
+VOO,Vanguard S&P 500 ETF,USA,Isot
+TSLA,Tesla,USA,Isot
+AVGO,Broadcom,USA,Isot
+COST,Costco,USA,Isot
+PEP,PepsiCo,USA,Isot
+NFLX,Netflix,USA,Keskisuuret
+AMD,Advanced Micro Devices,USA,Keskisuuret
+INTC,Intel,USA,Keskisuuret
+CSCO,Cisco Systems,USA,Keskisuuret
+QCOM,Qualcomm,USA,Keskisuuret
+AMAT,Applied Materials,USA,Keskisuuret
+TXN,Texas Instruments,USA,Keskisuuret
+INTU,Intuit,USA,Keskisuuret
+SBUX,Starbucks,USA,Keskisuuret
+QQQ,Invesco QQQ,USA,Isot
+JNJ,Johnson & Johnson,USA,
+SAP.DE,SAP,Muu Eurooppa,
+ALV.DE,Allianz,Muu Eurooppa,
+BAYN.DE,Bayer,Muu Eurooppa,
+BAS.DE,BASF,Muu Eurooppa,
+BMW.DE,BMW,Muu Eurooppa,
+MBG.DE,Mercedes-Benz Group,Muu Eurooppa,
+DHL.DE,DHL Group,Muu Eurooppa,
+DB1.DE,Deutsche Boerse,Muu Eurooppa,
+IFX.DE,Infineon,Muu Eurooppa,
+RWE.DE,RWE,Muu Eurooppa,
+SIE.DE,Siemens,Muu Eurooppa,
+VOW3.DE,Volkswagen Pref,Muu Eurooppa,
+ADS.DE,Adidas,Muu Eurooppa,
+AIR.PA,Airbus,Muu Eurooppa,
+AI.PA,Air Liquide,Muu Eurooppa,
+BNP.PA,BNP Paribas,Muu Eurooppa,
+SAN.PA,Sanofi,Muu Eurooppa,
+SU.PA,Schneider Electric,Muu Eurooppa,
+OR.PA,L'Oréal,Muu Eurooppa,
+MC.PA,LVMH,Muu Eurooppa,
+DG.PA,Vinci,Muu Eurooppa,
+KER.PA,Kering,Muu Eurooppa,
+ENGI.PA,Engie,Muu Eurooppa,
+AZN.L,AstraZeneca,Muu Eurooppa,
+HSBA.L,HSBC,Muu Eurooppa,
+BARC.L,Barclays,Muu Eurooppa,
+BP.L,BP,Muu Eurooppa,
+SHEL.L,Shell,Muu Eurooppa,
+GSK.L,GSK,Muu Eurooppa,
+ULVR.L,Unilever,Muu Eurooppa,
+RIO.L,Rio Tinto,Muu Eurooppa,
+BATS.L,BAT,Muu Eurooppa,
+NG.L,National Grid,Muu Eurooppa,
+TSCO.L,Tesco,Muu Eurooppa,
+ASML.AS,ASML,Muu Eurooppa,
+PHIA.AS,Philips,Muu Eurooppa,
+RAND.AS,Randstad,Muu Eurooppa,
+ADYEN.AS,Adyen,Muu Eurooppa,
+ITX.MC,Inditex,Muu Eurooppa,
+SAN.MC,Banco Santander,Muu Eurooppa,
+BBVA.MC,BBVA,Muu Eurooppa,
+IBE.MC,Iberdrola,Muu Eurooppa,
+ENEL.MI,Enel,Muu Eurooppa,
+ENI.MI,ENI,Muu Eurooppa,
+ISP.MI,Intesa Sanpaolo,Muu Eurooppa,
+UCG.MI,UniCredit,Muu Eurooppa,
+VTI,Vanguard Total Market,ETF:t,
+IWM,iShares Russell 2000,ETF:t,
+EFA,iShares MSCI EAFE,ETF:t,
+EEM,iShares MSCI Emerging,ETF:t,
+EUNL.DE,iShares Core MSCI World UCITS (Acc),ETF:t,
+SXR8.DE,iShares Core S&P 500 UCITS (Acc),ETF:t,
+VWCE.DE,Vanguard FTSE All-World UCITS (Acc),ETF:t,
+CSPX.L,iShares Core S&P 500 UCITS (Acc),ETF:t,
+VUAG.L,Vanguard S&P 500 UCITS (Acc),ETF:t,
+VUSA.L,Vanguard S&P 500 UCITS (Dist),ETF:t,
+VEVE.L,Vanguard FTSE Developed World UCITS,ETF:t,
+IWDA.AS,iShares MSCI World UCITS (Acc),ETF:t,
+^GSPC,S&P 500,Indeksit,
+^NDX,Nasdaq 100,Indeksit,
+^DJI,Dow Jones Industrial Average,Indeksit,
+^STOXX50E,EuroStoxx 50,Indeksit,
+^GDAXI,DAX,Indeksit,
+^FCHI,CAC 40,Indeksit,
+^FTSE,FTSE 100,Indeksit,
+^OMXH25,OMX Helsinki 25,Indeksit,

@@ -1,258 +1,378 @@
-import datetime
-import streamlit as st
-import yfinance as yf
+"""Osakekuvaaja 3: osakkeet pitkällä aikavälillä."""
 import pandas as pd
-import altair as alt
+import streamlit as st
 
-# Streamlit app details
-st.set_page_config(page_title="Financial Analysis", layout="wide")
-with st.sidebar:
-    st.title("Financial Analysis")
-    ticker = st.text_input("Enter a stock ticker (e.g. AAPL)", "AAPL")
-    period = st.selectbox("Enter a time frame", ("1D", "5D", "1M", "6M", "YTD", "1Y", "5Y"), index=2)
-    submit = st.button("Submit")
+import data
+import kaaviot
+import laskenta as la
 
-# Format market cap and enterprise value into something readable
-def format_value(value):
+q = st.query_params
+# Ruudukko tarvitsee koko näytön leveyden, muut ovat selkeämpiä kapeina
+_ruudukko = st.session_state.get("nakyma", q.get("n")) == "Ruudukko"
+st.set_page_config(page_title="Osakekuvaaja", page_icon="📈", layout="wide" if _ruudukko else "centered")
+
+JAKSOT = {"1 v": 1, "5 v": 5, "10 v": 10, "20 v": 20, "Kaikki": None}
+NAKYMAT = ["Osake", "Vertaa", "Etsi", "Ruudukko", "Yhtiö"]
+RUUTUJAKSOT = {"1 kk": 30, "3 kk": 91, "6 kk": 182, "1 v": 365, "5 v": 1826, "10 v": 3652, "15 v": 5479}  # päiviä
+YHTIOJAKSOT = {"1pv": ("1d", "5m"), "5pv": ("5d", "30m"), "1kk": 30, "6kk": 182, "YTD": None, "1v": 365, "5v": 1826}
+MAX_RUUDUT = 12
+MAX_VERTAILU = len(kaaviot.VARIT)
+
+lista = pd.read_csv("tikkerit.csv", keep_default_na=False)
+NIMET = dict(zip(lista.tikkeri, lista.nimi))
+
+
+def nimi(t: str) -> str:
+    return NIMET.get(t, t)
+
+
+def otsikko(t: str) -> str:
+    return f"{NIMET[t]} · {t}" if t in NIMET else t
+
+
+def pros(x: float, etumerkki=True) -> str:
+    a = f"{abs(x) * 100:.0f}" if abs(x) >= 0.1 else f"{abs(x) * 100:.1f}".replace(".", ",")
+    merkki = "" if a in ("0", "0,0") else "−" if x < 0 else "+" if etumerkki else ""
+    return f"{merkki}{a} %"
+
+
+def luku(x: float) -> str:
+    return f"{x:,.2f}".replace(",", " ").replace(".", ",")
+
+
+def vuoden(v: float) -> str:
+    return f"{v:.0f} vuoden" if v >= 2.5 else f"{v:.1f} vuoden".replace(".", ",")
+
+
+def vuosina(v: float) -> str:
+    return f"{v:.0f} vuotta" if v >= 2.5 else f"{v:.1f} vuotta".replace(".", ",")
+
+
+# --- Tila: valinnat kulkevat osoitteessa, joten näkymän voi tallettaa kirjanmerkiksi ---
+if "nakyma" not in st.session_state:
+    st.session_state.nakyma = q.get("n") if q.get("n") in NAKYMAT else "Osake"
+    st.session_state.jakso = q.get("j") if q.get("j") in JAKSOT else "10 v"
+    st.session_state.osake = (q.get("o") or "NOKIA.HE").upper()[:20]
+    v = [t.upper()[:20] for t in q.get("v", "NOKIA.HE,SAMPO.HE,^GSPC").split(",") if t]
+    st.session_state.vertailu = list(dict.fromkeys(v))[:MAX_VERTAILU]
+    st.session_state.yhtiojakso = q.get("k") if q.get("k") in YHTIOJAKSOT else "1kk"
+    ruudut = [r.rsplit("~", 1) for r in q.get("r", "NOKIA.HE~5 v,SAMPO.HE~5 v,AAPL~5 v").split(",") if "~" in r]
+    st.session_state.ruudut = [(t.upper()[:20], j) for t, j in ruudut if t and j in RUUTUJAKSOT][:MAX_RUUDUT]
+# Näkymästä toiseen siirryttäessä Streamlit unohtaisi piilossa olevien kenttien arvot
+for avain in ("osake", "vertailu", "jakso", "nakyma", "yhtiojakso"):
+    if avain in st.session_state:
+        st.session_state[avain] = st.session_state[avain]
+
+
+def avaa_osake(t: str):
+    st.session_state.osake = t
+    st.session_state.nakyma = "Osake"
+
+
+def siisti_osake():
+    st.session_state.osake = (st.session_state.osake or "NOKIA.HE").strip().upper()
+
+
+def siisti_vertailu():
+    st.session_state.vertailu = list(dict.fromkeys(t.strip().upper() for t in st.session_state.vertailu if t.strip()))
+
+
+def lataa(t: str, hae=data.hae, *lisa):
+    """Kurssit tai None. Virhe näytetään sen osakkeen kohdalla eikä kaada muuta."""
     try:
-        if value is None:
-            return "N/A"
-        value = float(value)
-        suffixes = ["", "K", "M", "B", "T"]
-        suffix_index = 0
-        while value >= 1000 and suffix_index < len(suffixes) - 1:
-            value /= 1000
-            suffix_index += 1
-        return f"${value:.1f}{suffixes[suffix_index]}"
-    except Exception:
-        return "N/A"
+        with st.spinner(f"Haetaan {nimi(t)}…"):
+            return hae(t, *lisa)
+    except data.EiDataa as e:
+        st.error(f"**{otsikko(t)}** ei auennut. {e} Tarkista tikkeri tai kokeile hetken päästä uudelleen.")
+        return None
 
-def safe_format(value, fmt="{:.2f}", fallback="N/A"):
-    try:
-        return fmt.format(value) if value is not None else fallback
-    except (ValueError, TypeError):
-        return fallback
 
-# Get next trading date based on earnings date
-def get_next_trading_day(df, date):
-    after = df[df.index > date]
-    return after.index[0] if not after.empty else None
+st.title("Osakekuvaaja", anchor=False)
+if data.DEMO:
+    st.warning("Esittelytila: kurssit ovat keksittyjä.", icon="⚠️")
 
-def get_same_or_next_trading_day(df, date):
-    if date in df.index:
-        return date
-    return get_next_trading_day(df, date)
+nakyma = st.segmented_control("Näkymä", NAKYMAT, key="nakyma", required=True, label_visibility="collapsed", width="stretch")
 
-# If Submit button is clicked
-if submit:
-    if not ticker.strip():
-        st.error("Please provide a valid stock ticker.")
+
+def jaksovalinta():
+    return st.segmented_control("Aikaväli", list(JAKSOT), key="jakso", required=True, label_visibility="collapsed", width="stretch")
+
+
+OHJE = "Hae nimellä. Listan ulkopuolisen osakkeen saat Yahoo Financen tikkerillä, esim. AMD."
+
+
+def osakevalinta() -> str:
+    vaihdot = list(NIMET)
+    if st.session_state.osake not in NIMET:
+        vaihdot.insert(0, st.session_state.osake)
+    return st.selectbox("Osake", vaihdot, key="osake", format_func=otsikko, accept_new_options=True, on_change=siisti_osake, help=OHJE)
+
+
+def nakyma_osake():
+    t = osakevalinta()
+    jakso = jaksovalinta()
+    tulos = lataa(t)
+    if not tulos:
+        return
+    koko, valuutta = tulos
+    vuodet = JAKSOT[jakso]
+    s = la.rajaa(koko, vuodet)
+    v = la.pituus(s)
+    if len(s) < 5:
+        st.info("Historiaa on liian vähän kuvaajaan.")
+        return
+    tr = la.trendi(s)
+
+    if tr:
+        suunta = "alapuolella" if tr.ero < 0 else "yläpuolella"
+        aste = "alhaalla" if tr.ero < 0 else "korkealla"
+        st.subheader(f"{la.tila(tr.z)}: {pros(tr.ero)}", anchor=False)
+        st.write(f"Kurssi on {pros(abs(tr.ero), False)} oman {vuoden(v)} trendinsä {suunta}. "
+                 f"Näin {aste} se on ollut {pros(tr.osuus, False)} ajasta.")
     else:
-        try:
-            with st.spinner('Fetching data...', show_time=True):
-                # Retrieve stock data
-                stock = yf.Ticker(ticker.upper())
-                info = stock.info
+        st.subheader(f"{pros(s.iloc[-1] / s.iloc[0] - 1)} aikavälillä", anchor=False)
+        st.caption("Trendi näytetään, kun aikaväli on vähintään kolme vuotta.")
+    if vuodet and v < vuodet - 0.5:
+        st.caption(f"Historiaa on vain {vuosina(v)}.")
 
-                st.subheader(f"{ticker} - {info.get('longName', 'N/A')}")
+    log = st.session_state.get("log_pysyva", True)
+    st.altair_chart(kaaviot.kurssikaavio(s, tr, v, log), width="stretch")
+    if tr:
+        st.caption("Sininen: kurssi. Katkoviiva: trendi. Harmaa alue: tavallinen vaihtelu (sisempi ±1σ, ulompi ±2σ).")
 
-                # Plot historical stock price data
-                period_map = {
-                    "1D": ("1d", "1h"),
-                    "5D": ("5d", "1d"),
-                    "1M": ("1mo", "1d"),
-                    "6M": ("6mo", "1wk"),
-                    "YTD": ("ytd", "1mo"),
-                    "1Y": ("1y", "1mo"),
-                    "5Y": ("5y", "3mo"),
-                    "10Y": ("10y", "3mo"),
-                    "15Y": ("15y", "3mo"),
-                    "20Y": ("20y", "3mo"),
-                }
-                selected_period, interval = period_map.get(period, ("1mo", "1d"))
+    pud = la.pudotus(s)
+    with st.container(horizontal=True, gap="large"):
+        st.metric(f"Kurssi {s.index[-1]:%-d.%-m.%Y}", f"{luku(s.iloc[-1])} {valuutta}", width="content")
+        st.metric("Tuotto vuodessa", pros(la.vuosituotto(s)), width="content", help="Keskimäärin aikavälillä, osingot mukana.")
+        st.metric("Syvin pudotus", pros(pud.min()), width="content", help="Suurin lasku huipusta pohjaan viikkokursseilla.")
+        st.metric("Huipusta nyt", pros(pud.iloc[-1]), width="content")
 
-                # --- HAKEE DATAN JA PIIRTÄÄ: HINTAVIIVA + MEAN + ±1/±2/±3 σ -TASOT ---
-                history = stock.history(period=selected_period, interval=interval)
+    st.markdown("**Pudotus huipusta**")
+    st.altair_chart(kaaviot.pudotuskaavio(pud, v), width="stretch")
 
-                series = history["Close"].dropna()
-                if series.empty:
-                    st.warning("No price data for this period/interval.")
-                else:
-                    price_df = series.reset_index()
-                    price_df.columns = ["Date", "Close"]
+    st.toggle("Tasaväliset prosentit (log-asteikko)", value=log, key="log",
+              on_change=lambda: st.session_state.update(log_pysyva=st.session_state.log),
+              help="Sama prosenttimuutos näyttää yhtä suurelta eri vuosina. Pitkällä aikavälillä yleensä selkein.")
+    with st.expander("Luvut taulukkona"):
+        taulu = (tr.taulu if tr else pd.DataFrame({"kurssi": s})).rename(columns={
+            "kurssi": "Kurssi", "trendi": "Trendi", "ala1": "−1σ", "yla1": "+1σ", "ala2": "−2σ", "yla2": "+2σ"})
+        taulu = taulu.rename_axis("Päivä").iloc[::-1].round(2)
+        taulu.index = taulu.index.date
+        st.dataframe(taulu, width="stretch")
 
-                    mean = float(series.mean())
-                    std = float(series.std(ddof=1)) if len(series) > 1 else 0.0
 
-                    # Rakennetaan tasot
-                    bands = [("Mean", mean)]
-                    if std > 0.0:
-                        bands += [
-                            ("+1σ", mean + std), ("-1σ", mean - std),
-                            ("+2σ", mean + 2*std), ("-2σ", mean - 2*std),
-                            ("+3σ", mean + 3*std), ("-3σ", mean - 3*std),
-                        ]
+def nakyma_vertaa():
+    vaihdot = list(NIMET) + [t for t in st.session_state.vertailu if t not in NIMET]
+    valitut = st.multiselect(f"Osakkeet (enintään {MAX_VERTAILU})", vaihdot, key="vertailu", format_func=otsikko,
+                             max_selections=MAX_VERTAILU, accept_new_options=True, on_change=siisti_vertailu,
+                             placeholder="Valitse osakkeita")
+    jakso = jaksovalinta()
+    if not valitut:
+        st.info("Valitse vähintään yksi osake.")
+        return
+    sarjat = {}
+    for t in valitut:
+        if tulos := lataa(t):
+            sarjat[t] = la.rajaa(tulos[0], JAKSOT[jakso])
+    if not sarjat:
+        return
+    ind = la.indeksoi(sarjat)
+    if len(ind) < 5:
+        st.info("Näillä osakkeilla ei ole tarpeeksi yhteistä historiaa.")
+        return
+    v = la.pituus(ind.iloc[:, 0])
+    paras = ind.iloc[-1].idxmax()
+    st.subheader(f"100 → {ind[paras].iloc[-1]:,.0f}: {nimi(paras)}".replace(",", " "), anchor=False)
+    st.write(f"Näin 100 olisi kasvanut {vuoden(v)} aikana, osingot mukana.")
+    nuorin = max(sarjat, key=lambda t: sarjat[t].index[0])
+    if JAKSOT[jakso] and v < JAKSOT[jakso] - 0.5 or not JAKSOT[jakso] and len(sarjat) > 1:
+        st.caption(f"Vertailu alkaa {ind.index[0]:%-m/%Y}, koska {nimi(nuorin)} ei ulotu kauemmas.")
+    # Nimet voivat toistua, tikkerit eivät
+    nimet = [nimi(t) for t in ind.columns]
+    nimet = [n if nimet.count(n) == 1 else f"{n} ({t})" for n, t in zip(nimet, ind.columns)]
+    st.altair_chart(kaaviot.vertailukaavio(ind.set_axis(nimet, axis=1), v, True), width="stretch")
+    st.dataframe(pd.DataFrame({
+        "Osake": nimet,
+        "100 → nyt": [round(ind[t].iloc[-1]) for t in ind],
+        "Tuotto/v": [la.vuosituotto(ind[t]) * 100 for t in ind],
+        "Syvin pudotus": [la.pudotus(ind[t]).min() * 100 for t in ind],
+    }).sort_values("100 → nyt", ascending=False), hide_index=True, width="stretch", column_config={
+        "Tuotto/v": st.column_config.NumberColumn(format="%.1f %%"),
+        "Syvin pudotus": st.column_config.NumberColumn(format="%.0f %%")})
+    st.caption("Kukin osake omassa valuutassaan, valuuttakurssien muutoksia ei ole huomioitu.")
 
-                    # Hintaviiva
-                    price_line = (
-                        alt.Chart(price_df)
-                        .mark_line()
-                        .encode(
-                            x=alt.X("Date:T", title="Date"),
-                            y=alt.Y("Close:Q", title="Price", scale=alt.Scale(zero=False)),
-                            tooltip=[
-                                alt.Tooltip("Date:T", title="Date"),
-                                alt.Tooltip("Close:Q", title="Close", format=",.2f"),
-                            ],
-                        )
-                    )
 
-                    # Sääntöviivat (μ ja ±σ:t)
-                    rules_df = pd.DataFrame(
-                        {"y": [v for _, v in bands], "label": [lbl for lbl, _ in bands]}
-                    )
-                    rules = (
-                        alt.Chart(rules_df)
-                        .mark_rule(strokeDash=[6, 6])
-                        .encode(
-                            y="y:Q",
-                            color=alt.Color(
-                                "label:N",
-                                title="Levels",
-                                scale=alt.Scale(scheme="category10"),
-                            ),
-                            tooltip=[
-                                alt.Tooltip("label:N", title="Level"),
-                                alt.Tooltip("y:Q", title="Value", format=",.2f"),
-                            ],
-                        )
-                    )
+def nakyma_etsi():
+    st.write("Mitkä osakkeet ovat nyt kauimpana omasta 10 vuoden trendistään?")
+    ryhmat = list(dict.fromkeys(lista.lista))
+    if "ryhma_pysyva" not in st.session_state:
+        st.session_state.ryhma_pysyva = ryhmat[0]
+    ryhma = st.selectbox("Markkina", ryhmat, index=ryhmat.index(st.session_state.ryhma_pysyva))
+    st.session_state.ryhma_pysyva = ryhma
+    osa = lista[lista.lista == ryhma]
+    try:
+        with st.spinner(f"Haetaan {len(osa)} osaketta, tämä voi kestää hetken…"):
+            sarjat = data.hae_monta(tuple(osa.tikkeri), 10)
+    except data.EiDataa as e:
+        st.error(f"{e} Kokeile hetken päästä uudelleen.")
+        return
+    rivit, lyhyet, puuttuu = [], [], []
+    uusin = max(s.index[-1] for s in sarjat.values())
+    for t in osa.tikkeri:
+        s = sarjat.get(t)
+        if s is None or (uusin - s.index[-1]).days > 21:
+            puuttuu.append(t)
+            continue
+        s = la.rajaa(s, 10)
+        tr = la.trendi(s)
+        if tr is None:
+            lyhyet.append(nimi(t))
+            continue
+        rivit.append({"tikkeri": t, "Osake": nimi(t), "Trendistä": tr.ero * 100, "σ": tr.z,
+                      "Tuotto/v": la.vuosituotto(s) * 100, "Vuosia": round(la.pituus(s))})
+    if rivit:
+        jarj = st.segmented_control("Järjestys", ["Eniten alle", "Eniten yli"], default="Eniten alle", required=True, label_visibility="collapsed")
+        df = pd.DataFrame(rivit).sort_values("σ", ascending=jarj == "Eniten alle").reset_index(drop=True)
+        st.caption("Avaa osake valitsemalla rivi.")
+        val = st.dataframe(df.drop(columns="tikkeri"), hide_index=True, width="stretch", height=460, on_select="rerun",
+                           selection_mode="single-row", key=f"taulu_{ryhma}_{jarj}", column_config={
+                               "Osake": st.column_config.TextColumn(pinned=True),
+                               "Trendistä": st.column_config.NumberColumn(format="%+.0f %%", help="Kurssin ero omasta trendistä."),
+                               "σ": st.column_config.NumberColumn(format="%+.1f", help="Ero suhteessa osakkeen tavalliseen vaihteluun. Alle −2 tai yli +2 on harvinaista."),
+                               "Tuotto/v": st.column_config.NumberColumn(format="%.1f %%"),
+                               "Vuosia": st.column_config.NumberColumn(help="Kuinka monen vuoden historiasta trendi on laskettu.")})
+        if val.selection.rows:
+            t = df.tikkeri[val.selection.rows[0]]
+            st.button(f"Avaa {nimi(t)}", type="primary", on_click=avaa_osake, args=(t,), width="stretch")
+    if lyhyet:
+        st.caption(f"Alle {la.MIN_VUODET} vuoden historia: {', '.join(lyhyet)}.")
+    if puuttuu:
+        st.caption(f"Ei tuoreita kursseja Yahoossa: {', '.join(puuttuu)}.")
 
-                    chart = (price_line + rules).properties(height=320)
-                    st.altair_chart(chart, use_container_width=True)
 
-                    # Näytä arvot taulukkona
-                    def _fmt(v): return safe_format(v, fmt="${:,.2f}")
-                    stats_rows = [("Mean (μ)", _fmt(mean))]
-                    if std > 0.0:
-                        stats_rows += [
-                            ("+1σ", _fmt(mean + std)),  ("-1σ", _fmt(mean - std)),
-                            ("+2σ", _fmt(mean + 2*std)),("-2σ", _fmt(mean - 2*std)),
-                            ("+3σ", _fmt(mean + 3*std)),("-3σ", _fmt(mean - 3*std)),
-                        ]
-                    st.dataframe(pd.DataFrame(stats_rows, columns=["Level", "Value"]),
-                                 hide_index=True, width=420)
+def nakyma_ruudukko():
+    """Ensimmäisen version näkymä: monta kuvaajaa rinnakkain, kolme rivillä."""
+    ruudut = st.session_state.ruudut
+    with st.form("lisaa", border=False):
+        a, b, c = st.columns([3, 1.3, 1.2], vertical_alignment="bottom")
+        t = a.selectbox("Osake", list(NIMET), format_func=otsikko, accept_new_options=True, help=OHJE)
+        j = b.selectbox("Aikajakso", list(RUUTUJAKSOT), index=4)
+        if c.form_submit_button("Lisää kuvaaja", type="primary", width="stretch", disabled=len(ruudut) >= MAX_RUUDUT) and t:
+            uusi_ruutu = (t.strip().upper(), j)
+            if uusi_ruutu not in ruudut:
+                ruudut.append(uusi_ruutu)
+    if not ruudut:
+        st.info("Valitse osake ja aikajakso ja paina **Lisää kuvaaja**.")
+        return
+    for i in range(0, len(ruudut), 3):
+        for sarake, (t, j) in zip(st.columns(3, gap="medium"), ruudut[i:i + 3]):
+            with sarake:
+                with st.container(horizontal=True, vertical_alignment="center"):
+                    st.markdown(f"**{nimi(t)}** · {j}")
+                    st.button("Poista", key=f"poista_{t}_{j}", type="tertiary", on_click=ruudut.remove, args=((t, j),))
+                tulos = lataa(t, data.hae_paivat)
+                if not tulos:
+                    continue
+                s = tulos[0]
+                s = s[s.index >= s.index[-1] - pd.Timedelta(days=RUUTUJAKSOT[j])]
+                ta = la.tasot(s)
+                st.altair_chart(kaaviot.tasokaavio(s, ta.rivit(), 260), width="stretch", key=f"ruutu_{t}_{j}")
+                st.caption(f"Nyt {luku(s.iloc[-1])} {tulos[1]}, keskiarvo {luku(ta.keskiarvo)}. "
+                           f"z = {luku(ta.z)}, P(|Z| ≥ |z|) = {pros(ta.p, False)}. ±1σ sisällä {pros(ta.sisalla, False)} päivistä.")
+    st.button("Tyhjennä kaikki", on_click=ruudut.clear)
+    st.caption("P olettaa hintojen olevan normaalijakautuneita. Osakkeilla oletus pitää huonosti, joten lukua kannattaa lukea vain suuntaa antavana.")
 
-                col1, col2, col3 = st.columns(3)
 
-                # Display stock information as a dataframe
-                stock_info = [
-                    ("Stock Info", "Value"),
-                    ("Country", info.get('country', 'N/A')),
-                    ("Sector", info.get('sector', 'N/A')),
-                    ("Industry", info.get('industry', 'N/A')),
-                    ("Market Cap", format_value(info.get('marketCap'))),
-                    ("Enterprise Value", format_value(info.get('enterpriseValue'))),
-                    ("Employees", info.get('fullTimeEmployees', 'N/A'))
-                ]
+SUOSITUKSET = {"strong_buy": "Vahva osta", "buy": "Osta", "hold": "Pidä", "underperform": "Vähennä", "sell": "Myy"}
 
-                df = pd.DataFrame(stock_info[1:], columns=stock_info[0]).astype(str)
-                col1.dataframe(df, width=400, hide_index=True)
 
-                # Display price information as a dataframe
-                price_info = [
-                    ("Price Info", "Value"),
-                    ("Current Price", safe_format(info.get('currentPrice'), fmt="${:.2f}")),
-                    ("Previous Close", safe_format(info.get('previousClose'), fmt="${:.2f}")),
-                    ("Day High", safe_format(info.get('dayHigh'), fmt="${:.2f}")),
-                    ("Day Low", safe_format(info.get('dayLow'), fmt="${:.2f}")),
-                    ("52 Week High", safe_format(info.get('fiftyTwoWeekHigh'), fmt="${:.2f}")),
-                    ("52 Week Low", safe_format(info.get('fiftyTwoWeekLow'), fmt="${:.2f}"))
-                ]
+def iso(x, valuutta: str) -> str:
+    if not isinstance(x, (int, float)):
+        return "–"
+    for raja, nimike in ((1e12, "bilj."), (1e9, "mrd."), (1e6, "milj.")):
+        if abs(x) >= raja:
+            return f"{x / raja:.1f} {nimike} {valuutta}".replace(".", ",", 1)
+    return f"{x:,.0f} {valuutta}".replace(",", " ")
 
-                df = pd.DataFrame(price_info[1:], columns=price_info[0]).astype(str)
-                col2.dataframe(df, width=400, hide_index=True)
 
-                # Display business metrics as a dataframe
-                biz_metrics = [
-                    ("Business Metrics", "Value"),
-                    ("EPS (FWD)", safe_format(info.get('forwardEps'))),
-                    ("P/E (FWD)", safe_format(info.get('forwardPE'))),
-                    ("PEG Ratio", safe_format(info.get('pegRatio'))),
-                    ("Div Rate (FWD)", safe_format(info.get('dividendRate'), fmt="${:.2f}")),
-                    ("Div Yield (FWD)", safe_format(info.get('dividendYield'), fmt="{:.2f}%") if info.get('dividendYield') else 'N/A'),
-                    ("Recommendation", info.get('recommendationKey', 'N/A').capitalize() if isinstance(info.get('recommendationKey'), str) else 'N/A')
-                ]
+def nakyma_yhtio():
+    """Toisen version näkymä: kurssi tasoineen, yhtiön tiedot, tunnusluvut ja tulospäivät."""
+    t = osakevalinta()
+    j = st.segmented_control("Aikajakso", list(YHTIOJAKSOT), key="yhtiojakso", required=True, label_visibility="collapsed", width="stretch")
+    tulos = lataa(t, data.hae_paivat)
+    if not tulos:
+        return
+    paivat, valuutta = tulos
+    jakso = YHTIOJAKSOT[j]
+    sisainen = isinstance(jakso, tuple)
+    if sisainen:
+        s = lataa(t, data.hae_paivansisainen, *jakso)
+    elif j == "YTD":
+        s = paivat[paivat.index.year == paivat.index[-1].year]
+    else:
+        s = paivat[paivat.index >= paivat.index[-1] - pd.Timedelta(days=jakso)]
+    if s is not None and len(s) > 1:
+        rivit = la.tasot(s).rivit()
+        st.altair_chart(kaaviot.tasokaavio(s, rivit, 320, sisainen), width="stretch")
+        st.dataframe(pd.DataFrame([(n, f"{luku(a)} {valuutta}") for n, a in rivit], columns=["Taso", "Arvo"]), hide_index=True, width="stretch")
+    elif s is not None:
+        st.info("Tältä aikajaksolta on liian vähän kursseja.")
 
-                df = pd.DataFrame(biz_metrics[1:], columns=biz_metrics[0]).astype(str)
-                col3.dataframe(df, width=400, hide_index=True)
+    try:
+        with st.spinner("Haetaan yhtiön tietoja…"):
+            d = data.hae_tiedot(t)
+    except data.EiDataa as e:
+        st.warning(f"Yhtiön tietoja ei saatu. {e}")
+    else:
+        def n(avain, loppu=""):
+            x = d.get(avain)
+            return f"{luku(x)}{loppu}" if isinstance(x, (int, float)) else "–"
 
-                # Display earnings moves for last 12 quarters
-                earnings = stock.get_earnings_dates(limit=12)
-                history = stock.history(period="3y")
+        raha = f" {d.get('currency') or valuutta}"
+        iso_raha = "GBP" if raha.strip() == "GBp" else raha.strip()  # Lontoon kurssit ovat penneinä, arvot punnissa
+        peg = "pegRatio" if d.get("pegRatio") is not None else "trailingPegRatio"
+        hlo = d.get("fullTimeEmployees")
+        ryhmat = {
+            "Yhtiö": [("Maa", d.get("country") or "–"), ("Sektori", d.get("sector") or "–"), ("Toimiala", d.get("industry") or "–"),
+                      ("Markkina-arvo", iso(d.get("marketCap"), iso_raha)), ("Yritysarvo (EV)", iso(d.get("enterpriseValue"), iso_raha)),
+                      ("Työntekijöitä", f"{hlo:,}".replace(",", " ") if isinstance(hlo, int) else "–")],
+            "Hinta": [("Kurssi", n("currentPrice" if d.get("currentPrice") else "regularMarketPrice", raha)), ("Edellinen päätös", n("previousClose", raha)),
+                      ("Päivän ylin", n("dayHigh", raha)), ("Päivän alin", n("dayLow", raha)),
+                      ("52 vk ylin", n("fiftyTwoWeekHigh", raha)), ("52 vk alin", n("fiftyTwoWeekLow", raha))],
+            "Tunnusluvut": [("EPS (ennuste)", n("forwardEps")), ("P/E (ennuste)", n("forwardPE")), ("PEG", n(peg)), ("Osinko/v", n("dividendRate", raha)),
+                            ("Osinkotuotto", n("dividendYield", " %")), ("Analyytikot", SUOSITUKSET.get(d.get("recommendationKey"), "–"))]}
+        if d.get("longName"):
+            st.subheader(d["longName"], anchor=False)
+        for sarake, (otsake, r) in zip(st.columns(3), ryhmat.items()):
+            sarake.dataframe(pd.DataFrame(r, columns=[otsake, "Arvo"]), hide_index=True, width="stretch")
 
-                results = []
-                for idx, row in earnings.iterrows():
-                    earnings_date = pd.to_datetime(idx).date()
-                    raw_time = row.get("Time", "")
-                    time_of_day = raw_time.lower() if isinstance(raw_time, str) else "pm"  # default to pm
+    st.markdown("**Kurssin reaktio tuloksiin**")
+    try:
+        with st.spinner("Haetaan tulospäiviä…"):
+            ajat, sulku = data.hae_tulosajat(t)
+    except data.EiDataa as e:
+        st.warning(str(e))
+        return
+    r = la.tulosreaktiot(paivat, ajat, sulku)
+    if r.empty:
+        st.caption("Yahoossa ei ole tulospäiviä tälle kohteelle.")
+        return
+    st.altair_chart(kaaviot.tuloskaavio(r), width="stretch")
+    st.dataframe(r.assign(Muutos=r.Muutos * 100), hide_index=True, width="stretch", column_config={
+        "Tulospäivä": st.column_config.DateColumn(format="D.M.YYYY"), "Kurssipäivä": st.column_config.DateColumn(format="D.M.YYYY"),
+        "Muutos": st.column_config.NumberColumn(format="%+.1f %%")})
 
-                    try:
-                        if time_of_day == "am":
-                            trading_day = get_same_or_next_trading_day(history, idx)
-                            prev_day = history.index[history.index < trading_day][-1]
-                        else:
-                            trading_day = get_next_trading_day(history, idx)
-                            prev_day = history.index[history.index < idx][-1]
 
-                        prev_close = history.loc[prev_day]["Close"]
-                        next_close = history.loc[trading_day]["Close"]
-                        pct_change = ((next_close - prev_close) / prev_close) * 100
+{"Osake": nakyma_osake, "Vertaa": nakyma_vertaa, "Etsi": nakyma_etsi, "Ruudukko": nakyma_ruudukko, "Yhtiö": nakyma_yhtio}[nakyma]()
 
-                        results.append({
-                            "Earnings Date": earnings_date,
-                            "Price Date": trading_day.date(),
-                            "Close % Change": f"{pct_change:.2f}%"
-                        })
+st.divider()
+if nakyma in ("Ruudukko", "Yhtiö"):
+    st.caption("Tasot on laskettu toteutuneista kursseista, joten ne eivät ennusta tulevaa. Kurssit: Yahoo Finance, osingot ja splitit huomioitu.")
+else:
+    st.caption("Trendi on laskettu jälkikäteen toteutuneista kursseista, joten se ei ennusta tulevaa. "
+               "Osake voi olla trendinsä alla hyvästä syystä. Kurssit: Yahoo Finance, osingot ja splitit huomioitu, viikkotaso.")
 
-                    except Exception:
-                        results.append({
-                            "Earnings Date": earnings_date,
-                            "Price Date": None,
-                            "Close % Change": None
-                        })
-
-                df = pd.DataFrame(results)
-                df = df.dropna()
-
-                col1, col2 = st.columns([1, 2])
-                with col1:
-                    df_display = df.copy()
-                    df_display["Close % Change"] = df_display["Close % Change"].apply(
-                        lambda x: f"{float(str(x).replace('%', '')):.2f}%" if pd.notnull(x) else "N/A"
-                    )
-                    st.dataframe(df_display, width=400, height=450, hide_index=True)
-
-                with col2:
-                    chart_data = df.copy()
-                    chart_data["Earnings Date"] = chart_data["Earnings Date"].astype(str)
-                    chart_data = chart_data[chart_data["Close % Change"] != "N/A"].copy()
-                    chart_data["Close % Change"] = (
-                        chart_data["Close % Change"].str.replace("%","").astype(float)
-                    )
-
-                    chart = alt.Chart(chart_data).mark_bar().encode(
-                        x=alt.X("Earnings Date:N", sort="ascending"),
-                        y=alt.Y("Close % Change:Q"),
-                        color=alt.condition(
-                            alt.datum["Close % Change"] > 0,
-                            alt.value("green"),
-                            alt.value("red")
-                        ),
-                        tooltip=["Earnings Date", "Price Date", alt.Tooltip("Close % Change", format=".2f")]
-                    ).properties(width="container", height=450)
-
-                    st.altair_chart(chart, use_container_width=True)
-
-        except Exception as e:
-            st.exception(f"An error occurred: {e}")
+uusi = {"n": nakyma, "j": st.session_state.get("jakso", "10 v"), "o": st.session_state.osake, "v": ",".join(st.session_state.vertailu),
+        "k": st.session_state.get("yhtiojakso", "1kk"), "r": ",".join(f"{t}~{j}" for t, j in st.session_state.ruudut) or "-"}
+if dict(st.query_params) != uusi:
+    st.query_params.from_dict(uusi)
