@@ -148,7 +148,7 @@ const iso = x => { const a = Math.abs(x), [r, m] = [[1e12, " bilj."], [1e9, " mr
 function yhtioOsio(ulos, piirto, d) {
   const y = d.tilinpaatos?.vuodet;
   ulos.append(el(`<h3>Miten yhtiö voi? ${ohjenappi("suunta")}</h3>`));
-  if (!y || y.length < 2 || !d.arvio) return ulos.append(el('<p class="hiljaa">Tilinpäätöstietoja ei ole saatavilla.</p>'));
+  if (!y || y.length < 2 || !d.arvio) return ulos.append(el(`<p class="hiljaa">${d.haettu ? "Tilinpäätöstietoja ei ole saatavilla." : "Yhtiön tilinpäätöstietoja vielä haetaan. Ne ilmestyvät seuraavien päivitysten aikana."}</p>`));
   const a = d.arvio, m = a.mittari, nyt = y[y.length - 1], alku = y.find(v => v[m] != null), nimi_ = m === "lt" ? "liiketulos" : "tulos";
   // Kurssin muutos samalta ajalta kuin tuloksen
   const p0 = Date.parse(alku.pv) / 864e5, i = d.viikot.d.findIndex(x => x >= p0 - 7), k = i >= 0 && d.viikot.d[i] < p0 + 40 ? viim(d.viikot.y) / d.viikot.y[i] - 1 : null;
