@@ -4,6 +4,7 @@ on:
     - cron: "17 22 * * 1-5"   # arki-iltaisin USA:n pörssin sulkeuduttua (UTC)
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ["verkko/**", "laskenta.py", "tikkerit.csv", ".github/workflows/paivita.yml"]
 permissions:
   contents: write
@@ -13,7 +14,7 @@ concurrency:
 jobs:
   paivita:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +23,9 @@ jobs:
       - run: pip install yfinance==1.9.0 pandas==3.0.5 lxml
       - name: Hae edellinen versio varalle
         run: git clone --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY" /tmp/vanha || mkdir -p /tmp/vanha/data
-      - run: |
+      - env:
+          AIKARAJA_MIN: ${{ github.event_name == 'push' && 14 || 80 }}  # koodimuutos julki nopeasti, ajastettu ajo täydentää
+        run: |
           cp -r verkko/sivu /tmp/uusi
           python verkko/paivita.py /tmp/uusi/data --vanha /tmp/vanha/data
           touch /tmp/uusi/.nojekyll

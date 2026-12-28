@@ -25,7 +25,7 @@ Streamlit Community Cloudissa päätiedosto on `streamlit_app.py` ja Python 3.12
 | `laskenta.py` | trendi, tuotto, pudotus |
 | `data.py` | haku Yahoo Financesta, välimuisti 6 tuntia |
 | `kaaviot.py` | kuvaajat |
-| `tikkerit.csv` | osakelista, johon voi lisätä rivejä |
+| `tikkerit.csv` | käsin valitut nimet ja vertailukorit, ETF:t ja indeksit |
 
 Testit: `pip install pytest && pytest`. Kokeilu keksityillä kursseilla: `OSAKEKUVAAJA_DEMO=1 streamlit run streamlit_app.py`.
 
@@ -33,7 +33,8 @@ Testit: `pip install pytest && pytest`. Kokeilu keksityillä kursseilla: `OSAKEK
 
 `verkko/sivu` on tavallinen verkkosivu. GitHub Actions (`.github/workflows/paivita.yml`) hakee kurssit arki-iltaisin
 skriptillä `verkko/paivita.py` ja julkaisee valmiin sivun haaraan `gh-pages`. Ajastus toimii vasta, kun työnkulku on
-`main`-haarassa. Uuden osakkeen saa mukaan lisäämällä rivin tiedostoon `tikkerit.csv`.
+`main`-haarassa. Yhtiölista haetaan joka ajossa pörsseistä (`verkko/yhtiolista.py`),
+joten uudet yhtiöt tulevat mukaan itsestään. `tikkerit.csv` antaa tunnetuimmille selkeät nimet ja käsin valitut vertailukorit sekä lisää ETF:t ja indeksit.
 
 Kokeilu omalla koneella keksityillä kursseilla:
 

@@ -1,9 +1,13 @@
 """Hakee kurssit Yahoo Financesta ja kirjoittaa ne sivun lukemiksi JSON-tiedostoiksi.
 
+Yhtiölista tulee pörsseistä (yhtiolista.py). Kurssit haetaan joka ajolla kaikille erissä. Yhtiön tiedot, tilinpäätökset,
+tulospäivät ja uutiset haetaan yksitellen, vanhentuneimmat ensin, kunnes aikaraja täyttyy. Loput jatkuvat seuraavassa ajossa.
+
 Käyttö: python verkko/paivita.py KOHDE [--vanha EDELLINEN_DATA] [--demo]
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -17,6 +21,7 @@ import pandas as pd
 JUURI = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(JUURI))
 import laskenta as la
+import yhtiolista
 
 SULKUTUNNIT = {"America": 16, "Europe/Helsinki": 18}
 RIVIT = {  # oma nimi: (taulu, Yahoon rivit paremmuusjärjestyksessä)
@@ -24,14 +29,15 @@ RIVIT = {  # oma nimi: (taulu, Yahoon rivit paremmuusjärjestyksessä)
     "tulos": ("tulos", ["Net Income Common Stockholders", "Net Income"]), "ebitda": ("tulos", ["EBITDA", "Normalized EBITDA"]),
     "kassa": ("kassa", ["Operating Cash Flow"]), "vapaa": ("kassa", ["Free Cash Flow"]),
     "opo": ("tase", ["Stockholders Equity", "Common Stock Equity"])}
-VERSIO = 2  # kasvata, kun tilinpäätösten käsittely muuttuu: silloin kaikki haetaan uudelleen
-KENTAT = ["longName", "country", "sector", "industry", "marketCap", "enterpriseValue", "fullTimeEmployees", "currency",
+VERSIO = 3  # kasvata, kun tilinpäätösten käsittely muuttuu: silloin kaikki haetaan uudelleen
+KENTAT = ["longName", "country", "sector", "industry", "marketCap", "enterpriseValue", "fullTimeEmployees", "currency", "financialCurrency",
           "previousClose", "dayHigh", "dayLow", "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "forwardEps", "forwardPE",
           "trailingPegRatio", "dividendRate", "dividendYield", "recommendationKey"]
 EPOKKI = pd.Timestamp("1970-01-01")
 
 
-YLEISSANAT = {"bank", "deutsche", "general", "american", "first", "home", "united", "oma", "air", "national", "banco", "summa", "solar", "eagle"}
+AIKARAJA = int(os.getenv("AIKARAJA_MIN") or 80) * 60  # yksittäisiin hakuihin
+YLEISSANAT = {"new", "global", "nordic", "svenska", "norsk", "north", "northern", "south", "southern", "western", "royal", "international", "public", "old", "western", "best", "raute", "savings", "energy", "digital", "green", "smart", "future", "investors", "gold", "silver", "sun", "arch", "target", "block", "gap", "open", "zoom", "progressive", "republic", "union", "standard", "capital", "west", "east", "life", "health", "trade", "dollar", "king", "key", "edison", "public", "atlantic", "texas", "delta", "hyatt", "principal", "travelers", "williams", "ball", "ross", "carrier", "waters", "match", "host", "wise", "next", "games", "legal", "land", "relx", "swiss", "bank", "deutsche", "general", "american", "first", "home", "united", "oma", "air", "national", "banco", "summa", "solar", "eagle"}
 # Nimi on tavallinen sana tai lehdet käyttävät toista nimeä
 HAKUSANAT = {
     "GOOGL": "alphabet|google", "AMD": "amd|advanced micro", "AMAT": "applied materials", "TXN": "texas instruments", "JNJ": "johnson & johnson|j&j",
@@ -48,6 +54,8 @@ MUU_YHTIO = {"VOLV-B.ST": "volvo cars?|volvo ceo|polestar"}  # sama nimi, eri yh
 def koskee(tikkeri: str, nimi: str, otsikko: str) -> bool:
     """Onko yhtiö mainittu otsikossa? Yahoo tarjoaa paljon yleisiä listauksia."""
     sanat = re.sub(r"\(.*?\)", "", nimi).split()
+    if not sanat:
+        return False
     haku = " ".join(sanat[:2]) if sanat[0].lower() in YLEISSANAT else sanat[0]
     if tikkeri in MUU_YHTIO and re.search(MUU_YHTIO[tikkeri], otsikko, re.I):
         return False
@@ -99,13 +107,11 @@ def liita_12kk(vuodet: list[dict], ttm: list[dict]) -> list[dict]:
     return vuodet + [uusi | puuttuu | {"v": "12 kk"} | ({"vanhat": sorted(puuttuu)} if puuttuu else {})]
 
 
-def hae_tilinpaatos(tikkeri: str, vanha: dict | None) -> dict | None:
-    """Haetaan viikon välein. Aiemmin talletetut vuodet säilyvät, joten historia pitenee ajan myötä."""
+def hae_tilinpaatos(tikkeri: str, vanha: dict | None, valuutta: str | None = None) -> dict | None:
+    """Aiemmin talletetut vuodet säilyvät, joten historia pitenee ajan myötä."""
     import yfinance as yf
 
     nyt = pd.Timestamp.now(tz="UTC").tz_localize(None)
-    if vanha and vanha.get("versio") == VERSIO and (nyt - pd.Timestamp(vanha["haettu"])).days < 7:
-        return vanha
     t = yf.Ticker(tikkeri)
 
     def taulu(nimi):
@@ -113,6 +119,8 @@ def hae_tilinpaatos(tikkeri: str, vanha: dict | None) -> dict | None:
             x = getattr(t, nimi)
             return {str(c)[:10]: {i: float(v) for i, v in x[c].items() if v == v and v is not None} for c in x.columns}
         except Exception as e:
+            if "RateLimit" in type(e).__name__:
+                raise
             print(f"  {tikkeri}: {nimi} {type(e).__name__}", flush=True)
             return {}
 
@@ -124,10 +132,7 @@ def hae_tilinpaatos(tikkeri: str, vanha: dict | None) -> dict | None:
     ttm = vuosiluvut(taulu("ttm_income_stmt"), taulu("quarterly_balance_sheet"), taulu("ttm_cashflow"))
     uudet = {r["v"] for r in vuodet}
     vuodet = [r for r in (vanha or {}).get("vuodet", []) if r["v"] != "12 kk" and r["v"] not in uudet and r["v"] < min(uudet)] + vuodet
-    try:
-        valuutta = (t.info or {}).get("financialCurrency") or ""
-    except Exception:
-        valuutta = (vanha or {}).get("valuutta", "")
+    valuutta = valuutta or (vanha or {}).get("valuutta", "")
     return {"versio": VERSIO, "haettu": str(nyt.date()), "valuutta": valuutta, "vuodet": liita_12kk(vuodet, ttm)}
 
 
@@ -157,29 +162,56 @@ def pakkaa(s: pd.Series) -> list:
     return [[int(d) for d in (s.index.normalize() - EPOKKI).days], [float(f"{x:.6g}") for x in s]]
 
 
-def hae_yahoo(tikkeri: str):
+def hae_erat(tikkerit: list[str], koko: int = 50) -> dict[str, dict]:
+    """Päiväkurssit monelle kerralla: {tikkeri: {"s": osinkokorjattu sarja, päivän ja vuoden ääriluvut}}."""
+    import yfinance as yf
+
+    def era(ts, saikeet=4):
+        try:
+            d = yf.download(ts, period="max", interval="1d", auto_adjust=False, group_by="ticker", progress=False, threads=saikeet)
+        except Exception as e:
+            print(f"  erä {ts[0]}: {type(e).__name__}", flush=True)
+            return
+        for t in ts:
+            if t not in d.columns.get_level_values(0):
+                continue
+            x = d[t]
+            s = x["Adj Close"].dropna()
+            s = s[s > 0]
+            if len(s) < 5:
+                continue
+            if s.index.tz is not None:
+                s.index = s.index.tz_localize(None)
+                x.index = x.index.tz_localize(None)
+            x = x.loc[s.index]
+            v = x[x.index >= x.index[-1] - pd.Timedelta(days=365)]
+            h = {"previousClose": x["Close"].iloc[-2], "dayHigh": x["High"].iloc[-1], "dayLow": x["Low"].iloc[-1],
+                 "fiftyTwoWeekHigh": v["High"].max(), "fiftyTwoWeekLow": v["Low"].min()}
+            ulos[t] = {"s": s, "hinta": {k: float(f"{q:.6g}") for k, q in h.items() if q == q}}
+
+    ulos = {}
+    for i in range(0, len(tikkerit), koko):
+        era(tikkerit[i:i + koko])
+        time.sleep(1)
+    puuttuu = [t for t in tikkerit if t not in ulos]
+    if puuttuu and len(puuttuu) < len(tikkerit) / 2:
+        time.sleep(20)
+        for i in range(0, len(puuttuu), 10):
+            era(puuttuu[i:i + 10], 1)
+    return ulos
+
+
+HINNAT = ("previousClose", "dayHigh", "dayLow", "fiftyTwoWeekHigh", "fiftyTwoWeekLow")
+
+
+def hae_tiedot(tikkeri: str) -> tuple[dict, list, int, str]:
+    """Yhtiön tiedot, tulospäivät pörssin aikaa, pörssin sulkutunti ja toimiala."""
     import yfinance as yf
 
     t = yf.Ticker(tikkeri)
-    for yritys in range(3):
-        try:
-            h = t.history(period="max", interval="1d", auto_adjust=True)
-            if h is not None and not h.empty:
-                break
-        except Exception as e:
-            print(f"  {tikkeri}: {type(e).__name__}", flush=True)
-        time.sleep(3 * (yritys + 1))
-    else:
-        return None
-    s = h["Close"]
-    if s.index.tz is not None:
-        s.index = s.index.tz_localize(None)
-    meta = t.history_metadata or {}
-    vyohyke = meta.get("exchangeTimezoneName") or "America/New_York"
-    try:
-        info = {k: v for k in KENTAT if isinstance(v := (t.info or {}).get(k), (str, int, float)) and v == v and abs(v if not isinstance(v, str) else 0) != float("inf")}
-    except Exception:
-        info = {}
+    raaka = t.info or {}
+    vyohyke = raaka.get("exchangeTimezoneName") or "America/New_York"
+    info = {k: v for k in KENTAT if k not in HINNAT and isinstance(v := raaka.get(k), (str, int, float)) and v == v and (isinstance(v, str) or abs(v) != float("inf"))}
     ajat = []
     if not tikkeri.startswith("^"):
         try:
@@ -187,35 +219,36 @@ def hae_yahoo(tikkeri: str):
             if d is not None and len(d.index):
                 i = d.index
                 ajat = list(i.tz_convert(vyohyke).tz_localize(None) if i.tz is not None else i)
-        except Exception:
-            pass
+        except Exception as e:
+            if "RateLimit" in type(e).__name__:
+                raise
     sulku = next((h for k, h in SULKUTUNNIT.items() if vyohyke.startswith(k)), 17)
-    return s, meta.get("currency") or info.get("currency") or "", info, ajat, sulku
+    return info, ajat, sulku, raaka.get("industry") or ""
 
 
-def hae_demo(tikkeri: str):
+def demo_kurssit(tikkeri: str) -> dict:
     r = np.random.default_rng(zlib.crc32(tikkeri.encode()))
     pv = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=int(r.integers(600, 7500)))
     ero, e = np.zeros(len(pv)), r.normal(0, 0.014, len(pv))
     for i in range(1, len(pv)):
         ero[i] = 0.998 * ero[i - 1] + e[i]
-    s = pd.Series(20 * np.exp(np.arange(len(pv)) / 252 * r.uniform(0, 0.13) + ero), index=pv)
+    return {"s": pd.Series(20 * np.exp(np.arange(len(pv)) / 252 * r.uniform(0, 0.13) + ero), index=pv), "hinta": {"previousClose": 5.05}}
+
+
+def demo_tiedot(tikkeri: str):
     info = {"longName": "Esimerkki Oyj", "country": "Finland", "sector": "Technology", "industry": "Communication Equipment",
-            "marketCap": 28.4e9, "fullTimeEmployees": 75600, "currency": "EUR", "previousClose": 5.05, "forwardPE": 15.5,
-            "dividendYield": 2.73, "recommendationKey": "buy"}
-    return s, "EUR", info, list(pd.date_range(end=pv[-1], periods=14, freq="91D") + pd.Timedelta(hours=8)), 18
+            "marketCap": 28.4e9, "fullTimeEmployees": 75600, "currency": "EUR", "forwardPE": 15.5, "dividendYield": 2.73, "recommendationKey": "buy"}
+    return info, list(pd.date_range(end=pd.Timestamp.now().normalize(), periods=14, freq="91D") + pd.Timedelta(hours=8)), 18, "Communication Equipment"
 
 
-def kokoa(tulos) -> dict | None:
-    s, valuutta, info, ajat, sulku = tulos
-    s = s.dropna()
-    s = s[s > 0]
-    if len(s) < 5:
-        return None
-    r = la.tulosreaktiot(s, ajat, sulku)
+def kurssiosa(k: dict) -> dict:
+    s = k["s"]
+    return {"viikot": pakkaa(la.viikoiksi(s)), "paivat": pakkaa(s[s.index >= s.index[-1] - pd.Timedelta(days=375)])}
+
+
+def reaktiot(s: pd.Series, ajat: list, sulku: int) -> list:
     paiva = lambda d: int((d - EPOKKI).days)
-    return {"valuutta": valuutta, "viikot": pakkaa(la.viikoiksi(s)), "paivat": pakkaa(s[s.index >= s.index[-1] - pd.Timedelta(days=375)]),
-            "tiedot": info, "tulokset": [[paiva(a), paiva(b), round(c, 5)] for a, b, c in r.itertuples(index=False)]}
+    return [[paiva(a), paiva(b), round(c, 5)] for a, b, c in la.tulosreaktiot(s, ajat, sulku).itertuples(index=False)]
 
 
 def yhteenveto(d: dict) -> dict:
@@ -229,6 +262,19 @@ def yhteenveto(d: dict) -> dict:
     return y
 
 
+def paivita_yhtio(o: dict, d: dict, s: pd.Series, demo: bool, nyt: pd.Timestamp) -> None:
+    """Kaikki muu kuin kurssit. d muuttuu paikallaan."""
+    info, ajat, sulku, toimiala = (demo_tiedot if demo else hae_tiedot)(o["t"])
+    d["tiedot"] = info or d.get("tiedot", {})
+    if ajat or not d.get("tulokset"):
+        d["tulokset"] = reaktiot(s, ajat, sulku)
+    d["toimiala"] = toimiala or d.get("toimiala", "")
+    if o["l"] not in ("ETF:t", "Indeksit"):
+        if tp := (demo_tilinpaatos(o["t"]) if demo else hae_tilinpaatos(o["t"], d.get("tilinpaatos"), info.get("financialCurrency"))):
+            d["tilinpaatos"] = tp
+    d["haettu"] = str(nyt.date())
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("kohde", type=Path)
@@ -236,52 +282,82 @@ def main():
     p.add_argument("--demo", action="store_true")
     a = p.parse_args()
     a.kohde.mkdir(parents=True, exist_ok=True)
-    lista = pd.read_csv(JUURI / "tikkerit.csv", keep_default_na=False)
-    rivit, tuoreita, puuttuu, uut, nyt = [], 0, [], {}, pd.Timestamp.now(tz="UTC")
-    for t, nimi, ryhma, kori in zip(lista.tikkeri, lista.nimi, lista.lista, lista.kori):
-        f = tiedosto(t)
-        try:
-            tulos = (hae_demo if a.demo else hae_yahoo)(t)
-            d = kokoa(tulos) if tulos else None
-        except Exception as e:  # yksi rikkinäinen osake ei saa pysäyttää muita
-            print(f"  {t}: {type(e).__name__}: {e}", flush=True)
-            d = None
-        edellinen = json.loads((a.vanha / f).read_text()) if a.vanha and (a.vanha / f).exists() else {}
-        if d:
-            tuoreita += 1
-            if ryhma not in ("ETF:t", "Indeksit"):
-                try:
-                    tp = demo_tilinpaatos(t) if a.demo else hae_tilinpaatos(t, edellinen.get("tilinpaatos"))
-                except Exception as e:
-                    print(f"  {t}: tilinpäätös {type(e).__name__}: {e}", flush=True)
-                    tp = edellinen.get("tilinpaatos")
-                if tp:
-                    d["tilinpaatos"] = tp
-                    d["arvio"] = la.arvio(tp["vuodet"], d["tiedot"].get("sector", ""))
-        elif a.vanha and (a.vanha / f).exists():
-            d = json.loads((a.vanha / f).read_text())
-        if not d:
-            puuttuu.append(t)
-            continue
-        (a.kohde / f).write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
-        rivit.append({"t": t, "n": nimi, "l": ryhma, "f": f} | yhteenveto(d) | ({"k": d["arvio"]["kunnossa"]} if d.get("arvio") else {})
-                     | ({"b": kori} if kori else {}))
-        if ryhma not in ("ETF:t", "Indeksit"):
-            raaka = [{"content": {"title": f"{nimi}: keksitty esimerkkiuutinen", "pubDate": nyt.isoformat(), "provider": {"displayName": "Esimerkki"},
-                                  "canonicalUrl": {"url": "https://example.com/"}}}] if a.demo else hae_uutiset(t)
-            if u := uutiset(t, nimi, raaka, nyt):
-                uut[t] = u
-        if not a.demo:
-            time.sleep(0.4)
-    print(f"Tuoreita {tuoreita}/{len(lista)}, puuttuu: {', '.join(puuttuu) or '-'}")
-    if tuoreita < len(lista) * 0.5:
+    alku, nyt = time.time(), pd.Timestamp.now(tz="UTC").tz_localize(None)
+    omat = pd.read_csv(JUURI / "tikkerit.csv", keep_default_na=False).to_dict("records")
+    vanha_lista = json.loads((a.vanha / "lista.json").read_text())["osakkeet"] if a.vanha and (a.vanha / "lista.json").exists() else []
+
+    raaka = {} if a.demo else yhtiolista.hae_porssit()
+    osakkeet = yhtiolista.seulo(raaka, omat, vanha_lista)
+    on, tanaan = {o["t"] for o in osakkeet}, (nyt - EPOKKI).days
+    # Listalta kadonneet säilyvät, kunnes kurssit ovat kaksi kuukautta vanhoja
+    osakkeet += [{"t": v["t"], "n": v["n"], "l": v["l"], "b": "", "valuutta": None} for v in vanha_lista if v["t"] not in on and tanaan - v["vika"] <= 60]
+    jarj = {l: i for i, l in enumerate([*yhtiolista.PORSSIT, "ETF:t", "Indeksit"])}
+    osakkeet.sort(key=lambda o: jarj.get(o["l"], 99))
+    print(f"Osakkeita {len(osakkeet)}", flush=True)
+
+    kurssit = {o["t"]: demo_kurssit(o["t"]) for o in osakkeet} if a.demo else hae_erat([o["t"] for o in osakkeet])
+    print(f"Tuoreita {len(kurssit)}/{len(osakkeet)}, {time.time() - alku:.0f} s", flush=True)
+    if len(kurssit) < len(osakkeet) * 0.5:
         sys.exit("Alle puolet kursseista saatiin, sivua ei päivitetä.")
+
+    tiedot = {}
+    for o in osakkeet:
+        f = a.vanha / tiedosto(o["t"]) if a.vanha else None
+        d = json.loads(f.read_text()) if f and f.exists() else {}
+        if o["t"] in kurssit:
+            d |= kurssiosa(kurssit[o["t"]])
+        if d.get("viikot"):
+            tiedot[o["t"]] = d
+
+    # Käsin valitut ja Helsinki ensin, muuten vanhimmasta hausta alkaen. Tiedot uusitaan viikon välein, uutiset parin päivän välein.
+    kasin = {o["tikkeri"] for o in omat}
+    jono = sorted((o for o in osakkeet if o["t"] in kurssit), key=lambda o: (tiedot[o["t"]].get("haettu", ""), o["t"] not in kasin, o["l"] != "Helsinki"))
+    haettu = uutisia = 0
+    raja = lambda pv, paivia: not pv or (nyt - pd.Timestamp(pv)).days >= paivia
+    for o in jono:
+        d, t = tiedot[o["t"]], o["t"]
+        if time.time() - alku > AIKARAJA:
+            break
+        try:
+            if raja(d.get("haettu"), 7) or d.get("versio") != VERSIO:
+                paivita_yhtio(o, d, kurssit[t]["s"], a.demo, nyt)
+                d["versio"] = VERSIO
+                haettu += 1
+        except Exception as e:  # yksi rikkinäinen osake ei saa pysäyttää muita
+            print(f"  {t}: {type(e).__name__}: {str(e)[:100]}", flush=True)
+            if "RateLimit" in type(e).__name__:
+                print("Yahoo rajoittaa hakuja, loput jatkuvat seuraavassa ajossa.")
+                break
+    for o in sorted(jono, key=lambda o: (tiedot[o["t"]].get("uutiset_haettu", ""), o["t"] not in kasin, o["l"] != "Helsinki")):
+        d, t = tiedot[o["t"]], o["t"]
+        if time.time() - alku > AIKARAJA * 1.25:
+            break
+        if o["l"] in ("ETF:t", "Indeksit") or not raja(d.get("uutiset_haettu"), 1 if t in kasin or o["l"] == "Helsinki" else 3):
+            continue
+        d["uutiset"] = uutiset(t, o["n"], [{"title": f"{o['n']}: keksitty esimerkkiuutinen", "pubDate": str(nyt), "canonicalUrl": {"url": "https://example.com/" + t}}] if a.demo else hae_uutiset(t), nyt.tz_localize("UTC"))
+        d["uutiset_haettu"] = str(nyt.date())
+        uutisia += 1
+
+    rivit = []
+    for o in osakkeet:
+        t = o["t"]
+        if not (d := tiedot.get(t)):
+            continue
+        d.setdefault("tiedot", {})
+        d.setdefault("tulokset", [])
+        d["valuutta"] = o["valuutta"] or d["tiedot"].get("currency") or d.get("valuutta") or ""
+        d["arvio"] = la.arvio(d["tilinpaatos"]["vuodet"], d["tiedot"].get("sector", "")) if d.get("tilinpaatos") else None
+        if t in kurssit:
+            d["tiedot"] |= kurssit[t]["hinta"]
+        (a.kohde / tiedosto(t)).write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False, allow_nan=False))
+        b = "" if o["l"] in ("ETF:t", "Indeksit") else o["b"] or yhtiolista.kori(t, d.get("toimiala"))
+        rivit.append({"t": t, "n": o["n"], "l": o["l"], "f": tiedosto(t)} | yhteenveto(d) | ({"k": d["arvio"]["kunnossa"]} if d["arvio"] else {})
+                     | ({"b": b} if b else {}) | ({} if d.get("haettu") else {"o": 1}))
+    print(f"Yhtiön tiedot haettu {haettu}, puuttuu vielä {sum('o' in r for r in rivit)}. Uutiset haettu {uutisia}.")
     print(f"Kunnossa {sum(r.get('k') is True for r in rivit)}, ei {sum(r.get('k') is False for r in rivit)}, ei arviota {sum(r.get('k') is None for r in rivit)}")
-    print(f"Uutisia {sum(map(len, uut.values()))}, yhtiöitä {len(uut)}")
-    (a.kohde / "uutiset.json").write_text(json.dumps(uut, separators=(",", ":"), ensure_ascii=False))
-    (a.kohde / "lista.json").write_text(json.dumps({
-        "paivitetty": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"), "demo": a.demo, "puuttuu": puuttuu, "osakkeet": rivit},
-        separators=(",", ":"), ensure_ascii=False, allow_nan=False))
+    print(f"Ilman koria {sum('b' not in r for r in rivit)}. Aikaa kului {time.time() - alku:.0f} s.")
+    (a.kohde / "lista.json").write_text(json.dumps({"paivitetty": pd.Timestamp.now(tz="UTC").isoformat(timespec="minutes"), "demo": a.demo, "osakkeet": rivit},
+                                                   separators=(",", ":"), ensure_ascii=False, allow_nan=False))
 
 
 if __name__ == "__main__":

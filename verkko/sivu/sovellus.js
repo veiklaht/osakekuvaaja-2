@@ -129,7 +129,7 @@ function ala(t) {
 }
 function alaOsio(ulos, t) {
   const a = ala(t), o = mista.get(t);
-  if (!a) { if (!o.b) ulos.append(el('<p class="hiljaa" style="margin-top:20px">Yhtiölle ei ole vertailukoria, koska riittävän samanlaisia pörssiyhtiöitä ei löytynyt.</p>')); return; }
+  if (!a) { if (!o.b) ulos.append(el('<p class="hiljaa" style="margin-top:20px">Yhtiölle ei ole vertailukoria, koska riittävän samanlaisia yhtiöitä ei löytynyt tai yhtiön tietoja vielä haetaan.</p>')); return; }
   const e = o.z - a.z;
   const tulkinta = o.z <= -1 && a.z <= -.5 ? "Koko ala on trendinsä alla, joten lasku ei koske vain tätä yhtiötä."
     : o.z <= -1 ? "Ala ei ole laskenut mukana, joten syy on luultavasti yhtiössä."
@@ -140,7 +140,7 @@ function alaOsio(ulos, t) {
   const dt = el(`<details><summary>Ketkä ovat vertailussa?</summary></details>`), r = [...a.m].sort((x, y) => x.ero - y.ero);
   const tl = taulu(["Osake", "Trendistä", "Tuotto/v"], r.map(x => [x.n, pros(x.ero), pros(x.tuotto)]));
   tl.querySelectorAll("tbody tr").forEach((tr, i) => { const b = el(`<button>${esc(r[i].n)}</button>`); b.onclick = () => { aseta({ o: r[i].t }); scrollTo(0, 0); }; tr.firstChild.replaceChildren(b); });
-  dt.append(tl); ulos.append(dt);
+  tl.classList.add("rulla"); dt.append(tl); ulos.append(dt);
 }
 
 // --- Miten yhtiö voi? ---
@@ -197,15 +197,17 @@ function avaaHaku(f) { hakuvalinta = f; $("hakukentta").value = ""; tulokset(); 
 const pelkka = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function tulokset() {
   const q = pelkka($("hakukentta").value.trim()), r = $("tulokset"); r.replaceChildren();
-  let l = "", n = 0;
+  let l = "", n = 0, yli = 0;
   const rivi = o => { const b = el(`<button class="rivi"><span>${omat.includes(o.t) ? "★ " : ""}${esc(o.n)}</span><small>${esc(o.t)}</small></button>`); b.onclick = () => { $("haku").close(); hakuvalinta(o.t); }; return b; };
   if (!q && omat.length) r.append(el("<h4>Omat</h4>"), ...omat.map(t => rivi(mista.get(t))));
   for (const o of lista) {
-    if (q && !pelkka(o.n + " " + o.t).includes(q)) continue;
+    if (q && !(o.h ||= pelkka(o.n + " " + o.t)).includes(q)) continue;
+    if (n >= 80) { yli++; continue; }
     if (o.l !== l) r.append(el(`<h4>${esc(l = o.l)}</h4>`));
     r.append(rivi(o)); n++;
   }
-  if (!n) r.append(el(`<p class="hiljaa" style="margin-top:16px">Ei löytynyt. Uusia osakkeita voi lisätä GitHubissa tiedostoon tikkerit.csv.</p>`));
+  if (!n) r.append(el(`<p class="hiljaa" style="margin-top:16px">Ei löytynyt. Mukana ovat kaikki Pohjoismaiden pörssiyhtiöt sekä USA:n ja muun Euroopan suuret yhtiöt.</p>`));
+  if (yli) r.append(el(`<p class="hiljaa" style="margin-top:12px">Ja ${nf(yli)} muuta. Kirjoita nimi, niin löydät yhtiön.</p>`));
 }
 $("hakukentta").oninput = tulokset; $("sulje").onclick = () => $("haku").close();
 $("haku").onclick = e => { if (e.target === $("haku")) $("haku").close(); };
@@ -253,6 +255,7 @@ async function vertaa(ulos, piirto) {
   ulos.append(taulu(["Osake", "Nyt", "Tuotto/v", "Syvin pudotus"], rivit.map(r => [nimi(r.t), nf(viim(r.y)), pros(vuosituotto({ d: ind.d, y: r.y })), pros(Math.min(...pudotus(r)))])),
     el('<p class="hiljaa">Kukin osake omassa valuutassaan, valuuttakurssien muutoksia ei ole huomioitu.</p>'));
 }
+let maara = 50, avain_ = "";
 async function etsinakyma(ulos) {
   ulos.append(el(`<h2>Kauimpana 10 vuoden trendistä ${ohjenappi("trendi")}</h2>`));
   const s = el(`<select aria-label="Markkina">${["Omat", ...new Set(lista.map(o => o.l))].map(l => `<option ${l === etsi.l ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`);
@@ -265,14 +268,20 @@ async function etsinakyma(ulos) {
   const osa = etsi.l === "Omat" ? omat.map(t => mista.get(t)) : lista.filter(o => o.l === etsi.l);
   if (!osa.length) return ulos.append(el("<p>Omia osakkeita ei ole vielä. Avaa osake ja paina tähteä ☆, niin se tulee tähän listaan.</p>"));
   const uusin = Math.max(...osa.map(o => o.vika)), tuore = osa.filter(o => uusin - o.vika <= 21);
-  const k = etsi.j === "Eniten alle" ? 1 : -1, rivit = tuore.filter(o => "z" in o && (!vain || o.k === true)).sort((a, b) => k * (a.z - b.z));
+  const k = etsi.j === "Eniten alle" ? 1 : -1; let rivit = tuore.filter(o => "z" in o && (!vain || o.k === true)).sort((a, b) => k * (a.z - b.z));
   if (vain) ulos.append(el(`<p class="hiljaa">${rivit.length} / ${tuore.filter(o => "z" in o).length} yhtiötä tekee voittoa, eikä tulos ole romahtanut tai velka liian suuri. Karkea seula, ei ostolista. ${ohjenappi("kunnossa")}</p>`));
   if (yhtioita && etsi.j === "Eniten alle") ulos.append(el(`<p class="huomio">Halvalta näyttävä ei ole sama kuin hyvä ostos. ${etsi.l === "Helsinki" ? "Näin kauas trendistä jääneet Helsingin osakkeet ovat aiemmin tuottaneet keskimäärin muita heikommin." : "Testissämme trendistä jääminen ei ole ennustanut muita parempaa tuottoa."} ${ohjenappi("testi")}</p>`));
+  const haettavia = vain ? tuore.filter(o => o.o).length : 0;
+  if (haettavia) ulos.append(el(`<p class="hiljaa">${nf(haettavia)} yhtiön tilinpäätöstietoja vielä haetaan. Ne tulevat mukaan seuraavien päivitysten aikana.</p>`));
+  const kaikkiRivit = rivit; if (avain_ !== etsi.l + etsi.j + etsi.k) { avain_ = etsi.l + etsi.j + etsi.k; maara = 50; }
+  rivit = kaikkiRivit.slice(0, maara);
   const t = taulu(["Osake", "Trendistä", "σ", "Tuotto/v"], rivit.map(o => [o.n, pros(o.ero), (o.z < 0 ? "−" : "+") + nf(Math.abs(o.z), 1), pros(o.tuotto)]));
   t.querySelectorAll("tbody tr").forEach((tr, i) => { const b = el(`<button>${esc(rivit[i].n)}</button>`), a = ala(rivit[i].t); b.onclick = () => aseta({ n: "Osake", o: rivit[i].t, j: "10 v" }); tr.firstChild.replaceChildren(b); if (a) tr.firstChild.append(el(`<small class="ala">Ala ${pros(a.ero)}</small>`)); });
-  ulos.append(t, el(`<p class="hiljaa">σ kertoo eron suhteessa osakkeen tavalliseen vaihteluun. Alle −2 tai yli +2 on harvinaista. Ala kertoo, kuinka kaukana trendistään saman alan yhtiöt ovat keskimäärin. ${ohjenappi("sigma")}</p>`));
-  const lyh = rivit.filter(o => o.vuosia < 9.5).map(o => `${o.n} (${nf(o.vuosia)} v)`), ei = tuore.filter(o => !("z" in o)).map(o => o.n), vanha = osa.filter(o => uusin - o.vika > 21).map(o => o.n);
-  for (const [n, x] of [["Trendi lyhyemmästä historiasta", lyh], ["Alle 3 vuoden historia, ei mukana", ei], ["Ei tuoreita kursseja", vanha]]) if (x.length) ulos.append(el(`<p class="hiljaa">${n}: ${esc(x.join(", "))}.</p>`));
+  ulos.append(t);
+  if (kaikkiRivit.length > maara) { const b = el(`<button class="siru">Näytä lisää (${nf(kaikkiRivit.length - maara)})</button>`); b.onclick = () => { maara += 100; piirra(); }; ulos.append(b); }
+  ulos.append(el(`<p class="hiljaa">σ kertoo eron suhteessa osakkeen tavalliseen vaihteluun. Alle −2 tai yli +2 on harvinaista. Ala kertoo, kuinka kaukana trendistään saman alan yhtiöt ovat keskimäärin. ${ohjenappi("sigma")}</p>`));
+  const lyh = kaikkiRivit.filter(o => o.vuosia < 9.5).map(o => `${o.n} (${nf(o.vuosia)} v)`), ei = tuore.filter(o => !("z" in o)).map(o => o.n), vanha = osa.filter(o => uusin - o.vika > 21).map(o => o.n);
+  for (const [n, x] of [["Trendi lyhyemmästä historiasta", lyh], ["Alle 3 vuoden historia, ei mukana", ei], ["Ei tuoreita kursseja", vanha]]) if (x.length) ulos.append(el(`<details><summary>${n} (${nf(x.length)})</summary><p class="hiljaa">${esc(x.join(", "))}.</p></details>`));
 }
 async function ruudukko(ulos, piirto) {
   const r = el('<div class="lisays"></div>'), s = el(`<select aria-label="Aikajakso">${Object.keys(RUUTUJAKSOT).map(j => `<option ${j === ruutujakso ? "selected" : ""}>${j}</option>`).join("")}</select>`);
@@ -313,17 +322,11 @@ async function yhtio(ulos, piirto) {
   piirto.push(() => pylvaat(p, [...d.tulokset].reverse().map(r => { const q = new Date(r[0] * 864e5); return [`${q.getUTCMonth() + 1}/${String(q.getUTCFullYear()).slice(2)}`, r[2], `${pvm(r[1])}: ${pros(r[2])}`]; })));
 }
 
-let uutisdata;
-function haeUutiset() {
-  uutisdata ||= fetch("data/uutiset.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-  uutisdata.catch(() => uutisdata = null);
-  return uutisdata;
-}
 async function uutisnakyma(ulos) {
   ulos.append(el("<h2>Omien osakkeiden uutiset</h2>"));
   const yhtiot = omat.filter(t => !["ETF:t", "Indeksit"].includes(mista.get(t).l));
   if (!yhtiot.length) return ulos.append(el("<p>Lisää ensin omia osakkeita: avaa osake ja paina tähteä ☆. Niiden uutiset kootaan tähän.</p>"));
-  const data = await haeUutiset(), rivit = new Map();
+  const datat = await Promise.all(yhtiot.map(t => hae(t).catch(() => ({})))), data = Object.fromEntries(yhtiot.map((t, i) => [t, datat[i].uutiset])), rivit = new Map();
   for (const t of yhtiot) for (const [aika, otsikko, lahde, url] of data[t] || []) {
     if (!url.startsWith("https://")) continue;
     if (rivit.has(url)) rivit.get(url).t.push(t); else rivit.set(url, { aika, otsikko, lahde, url, t: [t] });

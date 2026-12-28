@@ -12,12 +12,13 @@ JUURI = Path(__file__).parents[1]
 sys.path[:0] = [str(JUURI), str(JUURI / "verkko")]
 import laskenta as la
 import paivita
+import yhtiolista
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node puuttuu")
 @pytest.mark.parametrize("vuodet", [5, 10, None])
 def test_js_vastaa_pythonia(vuodet):
-    d = paivita.kokoa(paivita.hae_demo("SAMPO.HE"))
+    d = paivita.kurssiosa(paivita.demo_kurssit("SAMPO.HE"))
     (vd, vy) = d["viikot"]
     js = f"""const l=require({json.dumps(str(JUURI / 'verkko/sivu/laskenta.js'))});
     const s=l.rajaa({json.dumps(dict(d=vd, y=vy))},{vuodet or 0}),t=l.trendi(s),q=l.tasot(s.y);
@@ -62,3 +63,31 @@ def test_korit():
     t = pd.read_csv(JUURI / "tikkerit.csv", keep_default_na=False)
     assert (t[t.kori != ""].groupby("kori").size() >= 5).all()
     assert (t[t.lista.isin(["ETF:t", "Indeksit"])].kori == "").all() and t.tikkeri.is_unique
+
+
+def test_yhtiolista_yksi_listaus_yhtiota_kohti():
+    x = lambda s, n, v=100, m=1e9, **k: {"symbol": s, "longName": n, "quoteType": "EQUITY", "marketCap": m, "averageDailyVolume3Month": v, "currency": "EUR"} | k
+    raaka = {"Helsinki": [x("NOKIA.HE", "Nokia Oyj"), x("ERIBR.HE", "Ericsson AB (publ)", 5), x("UUSI.HE", "Uusi Yhtiö Oyj", 0, None), x("BULL-NOKIA-X3-H.HE", "BULL NOKIA X3 H ETN", m=None)],
+             "Tukholma": [x("ERIC-X.ST", "Ericsson AB (publ)", 900), x("NOKIA-SEK.ST", "Nokia Oyj", 999), x("FOO-BTA.ST", "Foo AB")],
+             "Muu Eurooppa": [x("APC.DE", "Apple Inc."), x("SAPX.DE", "SAP SE")]}
+    omat = [{"tikkeri": "NOKIA.HE", "nimi": "Nokia", "lista": "Helsinki", "kori": "Verkkolaitteet"}]
+    r = yhtiolista.seulo(raaka, omat, [])
+    assert [(o["t"], o["n"]) for o in r] == [("NOKIA.HE", "Nokia"), ("ERIC-X.ST", "Ericsson"), ("UUSI.HE", "Uusi Yhtiö"), ("SAPX.DE", "SAP")]
+    assert [o["t"] for o in yhtiolista.seulo(raaka, omat, [{"t": "ERIBR.HE"}])][1] == "ERIBR.HE"  # valinta ei vaihtele päivittäin
+
+
+def test_korit_toimialasta():
+    assert yhtiolista.kori("X.ST", "Banks—Regional") == "Pohjoismaiset pankit" and yhtiolista.kori("X", "Banks - Regional") == "Kansainväliset suurpankit"
+    assert yhtiolista.kori("X", "Software—Application") == "Ohjelmistot" and yhtiolista.kori("X", "Tuntematon") == ""
+
+
+def test_koko_ajo_jatkaa_vanhasta(tmp_path, monkeypatch):
+    for n, lisa in (("eka", []), ("toka", ["--vanha", str(tmp_path / "eka")])):
+        monkeypatch.setattr(sys, "argv", ["paivita.py", str(tmp_path / n), "--demo", *lisa])
+        paivita.main()
+        if n == "eka":  # toisella kerralla tietoja ei haeta uudelleen
+            monkeypatch.setattr(paivita, "demo_tiedot", lambda t: 1 / 0)
+    a, b = [json.loads((tmp_path / n / "NOKIA_HE.json").read_text()) for n in ("eka", "toka")]
+    assert a["tilinpaatos"] == b["tilinpaatos"] and b["uutiset"] and b["arvio"]
+    l = json.loads((tmp_path / "toka/lista.json").read_text())["osakkeet"]
+    assert len(l) > 300 and not any("o" in o for o in l)
