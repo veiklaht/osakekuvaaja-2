@@ -1,0 +1,77 @@
+:root{--tausta:#fff;--pinta:#f4f5f6;--teksti:#191919;--himmea:#666;--viiva:#e2e4e7;--korostus:#2370cd;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#d28e05;--s5:#e24d8b;--t0:#808080;--t1:#00a888;--t2:#d28e05;--t3:#dc3c3d;--plus:#0a9c20;--miinus:#dc3c3d;--nappi:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--tausta:#191919;--pinta:#252525;--teksti:#efefef;--himmea:#a3a3a3;--viiva:#383838;--korostus:#6aabf1;--s1:#338ced;--s2:#e76624;--s3:#00a888;--plus:#0aac23;--miinus:#eb6263;--nappi:#191919;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:760px;padding:16px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--tausta);color:var(--teksti);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.levea{max-width:1240px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.2;margin:20px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:16px;margin:24px 0 6px}
+p{margin:0 0 8px}
+header p,footer,.hiljaa{color:var(--himmea);font-size:14px}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--viiva)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--korostus);outline-offset:2px}
+.valinnat,nav{display:flex;background:var(--pinta);border-radius:10px;padding:3px;margin:0 0 12px}
+.valinnat button,nav button{flex:1 1 auto;min-height:40px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--himmea);font-size:15px;white-space:nowrap}
+.valinnat [aria-pressed=true],nav [aria-current]{background:var(--tausta);color:var(--teksti);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.osake{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 14px;margin:0 0 12px;border:1px solid var(--viiva);border-radius:10px;background:none;text-align:left;font-weight:600}
+.osake small,.rivi small{font-weight:400;color:var(--himmea);font-size:14px}
+.osakerivi{display:flex;gap:6px;align-items:stretch;margin:0 0 12px}
+.osakerivi .osake{flex:1;min-width:0;margin:0}.osake span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.siru{color:inherit;text-decoration:none}
+.uutinen{display:block;padding:12px 0;border-bottom:1px solid var(--viiva);color:inherit;text-decoration:none}
+.uutinen b{display:block;margin:2px 0;font-weight:600;line-height:1.35}.uutinen small{color:var(--himmea);font-size:14px}
+.ohjenappi{flex:none;width:44px;height:44px;margin:-10px -8px;border:0;background:none;color:var(--himmea);vertical-align:middle}
+.ohjenappi::before{content:"?";display:grid;place-items:center;width:22px;height:22px;margin:auto;border:1.5px solid currentColor;border-radius:50%;font-size:13px;font-weight:600;line-height:1}
+h2 .ohjenappi,h3 .ohjenappi,h4 .ohjenappi{font-weight:400}
+.ehdot{list-style:none;margin:12px 0;padding:0;border-top:1px solid var(--viiva)}
+.ehdot li{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 0;border-bottom:1px solid var(--viiva)}
+.ehdot li>span{flex:1}.ehdot i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;color:var(--tausta);background:var(--himmea)}
+.ehdot .kylla{background:var(--plus)}.ehdot .ei{background:var(--miinus)}.ehdot small{display:block;color:var(--himmea);font-size:14px}
+.pienet{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px}
+.pienet h4{margin:8px 0 0;font-size:15px;font-weight:600}
+#ohje{height:fit-content;max-height:85dvh}#ohjesisus{padding:20px;overflow-y:auto}#ohjesisus h2{margin-top:0;font-size:22px}
+.selitys p{margin:0 0 10px}.selitys b{display:block}
+.askeleet{padding-left:22px}.askeleet li{margin:0 0 10px}
+.ala{display:block;color:var(--himmea);font-size:13px;margin-top:4px}
+.nuoli{flex:none;width:44px;border:0;border-radius:10px;background:var(--pinta);font-size:24px;line-height:1;padding:0}
+.tahti[aria-pressed=true]{color:var(--t2)}
+.sirut{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.siru{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--viiva);border-radius:22px;background:none}
+.siru i{width:14px;height:3px;border-radius:2px}
+.paa{background:var(--korostus);border-color:var(--korostus);color:var(--nappi);font-weight:600}
+.luvut{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 16px;margin:16px 0}
+.luvut dt{color:var(--himmea);font-size:14px}.luvut dd{margin:0;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.kaavio{position:relative;margin:8px 0;user-select:none;-webkit-user-select:none}
+.kaavio svg{display:block;width:100%;touch-action:pan-y;overflow:visible}
+.kaavio text{fill:var(--himmea);font-size:12px}
+.vihje{position:absolute;top:0;pointer-events:none;background:var(--tausta);border:1px solid var(--viiva);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.45;box-shadow:0 2px 10px rgb(0 0 0/.15);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vihje i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+.taulu{overflow-x:auto;margin:8px 0 16px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--viiva)}
+th{color:var(--himmea);font-weight:400;font-size:14px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+td button{border:0;background:none;padding:6px 0;margin:-6px 0;text-align:left;color:var(--korostus);font-weight:600}
+td{white-space:nowrap}td:first-child{white-space:normal}
+.ruudukko{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:24px}
+.otsake{display:flex;justify-content:space-between;align-items:center}
+.otsake button,.linkki{border:0;background:none;color:var(--korostus);min-height:44px;padding:0 4px}
+.lisays{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select{min-height:44px;padding:0 10px;border:1px solid var(--viiva);border-radius:10px;background:var(--tausta)}
+.palstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}
+.huomio{background:var(--pinta);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--korostus)}
+.rulla{max-height:380px;overflow:auto}
+dialog{width:min(560px,100vw);max-width:none;height:min(80dvh,700px);max-height:none;padding:0;border:0;border-radius:14px;background:var(--tausta);color:var(--teksti)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.hakurivi{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--viiva)}
+.hakurivi input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--viiva);border-radius:10px;background:var(--pinta)}
+.hakurivi button{border:0;background:none;color:var(--korostus);min-height:44px}
+#tulokset{overflow-y:auto;padding:0 12px 12px}
+#tulokset h4{margin:14px 0 2px;color:var(--himmea);font-size:14px;font-weight:400}
+.rivi{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--viiva);background:none;text-align:left}
+@media (max-width:600px){#haku{margin:0;height:100dvh;width:100vw;border-radius:0}#ohje{margin:auto 0 0;width:100vw;border-radius:16px 16px 0 0}.valinnat button,nav button{font-size:14px}nav button{padding:0 2px;letter-spacing:-.01em}}

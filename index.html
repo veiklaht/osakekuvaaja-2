@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Osakekuvaaja</title>
+<meta name="description" content="Osakkeet pitkällä aikavälillä">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-title" content="Osakkeet">
+<link rel="apple-touch-icon" href="kuvake.png">
+<link rel="icon" href="kuvake.png">
+<link rel="stylesheet" href="tyyli.css">
+</head>
+<body>
+<header><h1>Osakekuvaaja</h1><p id="paivitetty"></p><button id="opasnappi" class="linkki">Opas</button></header>
+<nav id="nakymat" aria-label="Näkymä"></nav>
+<main id="sisus" aria-live="polite"><p class="hiljaa">Ladataan…</p></main>
+<footer id="alaviite"></footer>
+<dialog id="haku" aria-label="Valitse osake">
+  <div class="hakurivi"><input id="hakukentta" type="search" placeholder="Hae nimellä tai tikkerillä" aria-label="Hae osaketta" autocomplete="off"><button id="sulje">Sulje</button></div>
+  <div id="tulokset"></div>
+</dialog>
+<dialog id="ohje" aria-labelledby="ohjeotsikko"><div id="ohjesisus"></div></dialog>
+<script src="opas.js"></script>
+<script src="laskenta.js"></script>
+<script src="kaavio.js"></script>
+<script src="sovellus.js"></script>
+</body>
+</html>
